@@ -34,9 +34,10 @@ import { VisitorsMembers } from "@/app/(home)/(categories)/hotels/[hotel]/_compo
 import { handleRefresh } from "@/services/dailyfunctions";
 
 import { useQueryClient } from "@tanstack/react-query";
+import { useAuthStore } from "@/store/auth.store";
 
 export const BookingForm = ({ slug }: { slug: string[] }) => {
-  const { setPayments, payments, date, guests } = useHotelStore();
+  const { setPayments, payments, date, guests, selectedRoom } = useHotelStore();
   const { setCurrentStep, currentstep } = usePaymentsContext();
   const [loading, setLoading] = useState<boolean>(false);
   const navigate = useRouter();
@@ -66,6 +67,32 @@ export const BookingForm = ({ slug }: { slug: string[] }) => {
     },
     mode: "onChange",
   });
+
+  React.useEffect(() => {
+    if (!selectedRoom && currentstep !== 3) {
+      navigate.replace("/");
+    }
+  }, [selectedRoom, navigate, currentstep]);
+
+  const { currUser } = useAuthStore();
+
+  React.useEffect(() => {
+    if (currUser) {
+      if (!methods.getValues("guestInformation.0.firstname") && currUser.firstName) {
+        methods.setValue("guestInformation.0.firstname", currUser.firstName);
+      }
+      if (!methods.getValues("guestInformation.0.lastname") && currUser.lastName) {
+        methods.setValue("guestInformation.0.lastname", currUser.lastName);
+      }
+      if (!methods.getValues("guestInformation.0.email") && currUser.email) {
+        methods.setValue("guestInformation.0.email", currUser.email);
+      }
+      if (!methods.getValues("guestInformation.0.phone") && currUser.phoneNumber) {
+        methods.setValue("guestInformation.0.phone", currUser.phoneNumber);
+      }
+    }
+  }, [currUser, methods]);
+
   React.useEffect(() => {
     if (date?.from && date?.to) {
       methods.setValue("dates.checkin", format(date.from, "yyyy-MM-dd"));
@@ -74,9 +101,6 @@ export const BookingForm = ({ slug }: { slug: string[] }) => {
   }, [date, methods]);
 
   const onSubmit = async (data: PaymentProps) => {
-
-
-
     try {
       setLoading(true);
       const bookingData = {
@@ -105,41 +129,62 @@ export const BookingForm = ({ slug }: { slug: string[] }) => {
 
       if (result?.success) {
         const { razorpayOrder, booking } = result.data;
-        setPayments({
-          ...result.data, // assuming spread for basic fields
+        const initialPaymentData: any = {
+          ...result.data,
           razorpay_order_id: razorpayOrder.id,
           razorpay_payment_id: razorpayOrder.id,
           razorpay_signature: razorpayOrder.receipt,
           amount: razorpayOrder.amount,
           currency: razorpayOrder.currency,
           status: razorpayOrder.status,
-          firstname: booking.primaryGuest.firstName,
-          lastname: booking.primaryGuest.lastName,
-          email: booking.primaryGuest.email,
-          phone: booking.primaryGuest.phoneNumber,
+          firstname: booking.primaryGuest?.firstName || data.guestInformation[0]?.firstname || "",
+          lastname: booking.primaryGuest?.lastName || data.guestInformation[0]?.lastname || "",
+          email: booking.primaryGuest?.email || data.guestInformation[0]?.email || "",
+          phone: booking.primaryGuest?.phoneNumber || data.guestInformation[0]?.phone || "",
           createdAt: booking.createdAt,
-          bookingId: booking._id
-        });
+          bookingId: booking._id,
+          bookingReference: booking.bookingReference,
+        };
 
-
-
+        setPayments(initialPaymentData);
 
         const options = {
           key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
           amount: razorpayOrder.amount,
           currency: razorpayOrder.currency,
-          name: "Hilex Booking",
+          name: "Trivllo Booking",
           description: `Booking for ${booking.bookingReference}`,
           order_id: razorpayOrder.id,
           handler: async function (response: any) {
-            const verifyResult = await verifyPayment(response);
-            if (verifyResult.success) {
-              toast.success("Payment successful! Booking confirmed.");
-              setCurrentStep((val) => val + 1);
-              handleRefresh(queryClient, ["hotel_details", "hotel_availability"]);
-              setLoading(false);
-            } else {
+            try {
+              setLoading(true);
+              const verifyResult = await verifyPayment(response);
+              if (verifyResult?.success !== false) {
+                toast.success("Payment successful! Booking confirmed.");
+                const verifiedBooking = verifyResult?.data;
+                setPayments({
+                  ...initialPaymentData,
+                  status: "confirmed",
+                  razorpay_payment_id: response.razorpay_payment_id || initialPaymentData.razorpay_payment_id,
+                  razorpay_signature: response.razorpay_signature || initialPaymentData.razorpay_signature,
+                  razorpay_order_id: response.razorpay_order_id || initialPaymentData.razorpay_order_id,
+                  bookingId: verifiedBooking?._id || initialPaymentData.bookingId,
+                  bookingReference: verifiedBooking?.bookingReference || initialPaymentData.bookingReference,
+                  firstname: verifiedBooking?.primaryGuest?.firstName || initialPaymentData.firstname,
+                  lastname: verifiedBooking?.primaryGuest?.lastName || initialPaymentData.lastname,
+                  email: verifiedBooking?.primaryGuest?.email || initialPaymentData.email,
+                  phone: verifiedBooking?.primaryGuest?.phoneNumber || initialPaymentData.phone,
+                  amount: razorpayOrder.amount,
+                });
+                setCurrentStep((val) => val + 1);
+                handleRefresh(queryClient, ["hotel_details", "hotel_availability"]);
+              } else {
+                toast.error("Payment verification failed.");
+              }
+            } catch (err) {
               toast.error("Payment verification failed.");
+            } finally {
+              setLoading(false);
             }
           },
           prefill: {
@@ -148,6 +193,11 @@ export const BookingForm = ({ slug }: { slug: string[] }) => {
             contact: data.guestInformation[0].phone,
           },
           theme: { color: "#EA580C" },
+          modal: {
+            ondismiss: function () {
+              setLoading(false);
+            }
+          }
         };
 
         const rzp = new (window as any).Razorpay(options);
@@ -155,20 +205,31 @@ export const BookingForm = ({ slug }: { slug: string[] }) => {
 
       } else {
         toast.error(result?.message || "Failed to create booking.");
+        setLoading(false);
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.message || "An error occurred.");
-    } finally {
-
+      console.error(
+        "Booking submission error:",
+        error.response?.data?.message || error.response?.data || error.message || error,
+      );
+      toast.error(
+        error.response?.data?.message || error.message || "An error occurred.",
+      );
+      setLoading(false);
     }
   };
   const ismobile = useIsMobile();
+
+  if (currentstep === 3) {
+    return <FinalStep />;
+  }
+
   return (
     <Form {...methods}>
       <form onSubmit={methods.handleSubmit(onSubmit)} className={cn("container max-w-7xl mx-auto px-4", ismobile && "pb-32")}>
         <StepsView />
         {!loading ? (
-          <div className={cn("grid grid-cols-1 lg:grid-cols-12 gap-8 mt-8 w-full", currentstep === 3 && "grid-cols-1 lg:grid-cols-1")}>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-8 w-full">
             <div className="lg:col-span-8">
               <PaymentForm methods={methods} />
             </div>
@@ -176,7 +237,7 @@ export const BookingForm = ({ slug }: { slug: string[] }) => {
               <div className="lg:col-span-4">
                 <div className="sticky top-24">
                   {ismobile ? (
-                    <div className="fixed bottom-0 left-0 right-0 z-101 w-full border-t bg-background/95 backdrop-blur-sm p-4 animate-in slide-in-from-bottom duration-300">
+                    <div className="fixed bottom-0 left-0 right-0 z-[90] w-full border-t bg-white dark:bg-zinc-950 p-4 animate-in slide-in-from-bottom duration-300">
                       <BookingCard loading={loading} />
                     </div>
                   ) : (
@@ -270,27 +331,12 @@ export const PaymentForm = ({ methods }: { methods: UseFormReturn<PaymentProps> 
 };
 
 export const FinalStep = () => {
-  const { payments } = useHotelStore();
+  const { payments, selectedRoom } = useHotelStore();
   if (!payments) return null;
   return (
     <>
       <ScrollToTop />
-      <div className="w-full flex items-center justify-center relative">
-        <ScrollToTop />
-        <PaymentSuccess payment={payments} />
-
-        <div className="h-[1200px] flex justify-center hidden md:block ">
-          <div className="sticky top-10 right-0 h-[600px]  self-start">
-            <img
-              src="/story/payment-done.png"
-              alt="Thankyou for payment"
-              className="w-full h-full object-contain hover:scale-105 transition-all duration-300 hover:drop-shadow-2xl hover:shadow-primary/20"
-            />
-          </div>
-        </div>
-      </div>
-
-
+      <PaymentSuccess payment={payments} selectedRoom={selectedRoom} />
     </>
   );
 };

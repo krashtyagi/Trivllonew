@@ -12,15 +12,18 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import TopRight from "./topRight";
 import { BottomNav, MobileNavWrapper } from "./mobilenav";
 import { PopLogin } from "./PopMessages";
-import { userAccessToken } from "@/constants/auth";
+import { userAccessToken } from "@/types/auth";
+import { WaveShader } from "../ui/wave-shader";
+import { FlowingRibbons } from "../ui/flowing-ribbons";
+import { useScrollDirection } from "@/hooks/useScrollDirection";
 
 const pagesNames = pages.map((page) => page.link.split("/")[1]);
 const NavWrapper = ({ children }: { children: React.ReactNode }) => {
+  const isNavHidden = useScrollDirection();
   const location = usePathname();
   const isMobile = useIsMobile();
   const [showAdPopup, setShowAdPopup] = useState(false);
   const [hasDismissed, setHasDismissed] = useState(false);
-
 
   const segments = location.split("/").filter(Boolean);
 
@@ -30,7 +33,10 @@ const NavWrapper = ({ children }: { children: React.ReactNode }) => {
   );
   const mobileHeight = isMobile ? "h-20" : "h-40";
   useEffect(() => {
-    const token = typeof window !== "undefined" ? localStorage.getItem(userAccessToken) : null;
+    const token =
+      typeof window !== "undefined"
+        ? localStorage.getItem(userAccessToken)
+        : null;
 
     if (token) {
       setShowAdPopup(false);
@@ -46,10 +52,7 @@ const NavWrapper = ({ children }: { children: React.ReactNode }) => {
     }
   }, [location, hasDismissed]);
 
-
   // useEffect(() => {
-
-
 
   //   const timer = setTimeout(() => {
   //     toast.custom((t) => (
@@ -121,86 +124,60 @@ const NavWrapper = ({ children }: { children: React.ReactNode }) => {
   const ismobile = useIsMobile();
 
   return (
-    <div className=" flex flex-col pb-20 md:pb-0   ">
+    <div className="flex flex-col pb-16 md:pb-0">
       <div
         className={cn(
-          " top-0 left-0 z-50 w-full bg-card    flex flex-col justify-center bg-gradient-to-br from-zinc-100 to-transparent dark:bg-gradient-to-bl dark:from-zinc-700  border-b border-gray-300 dark:border-gray-700 ",
-          "h-auto",
-          "bg-background",
-          isMobile ? "bg-transparent border-none shadow-sm static" : ""
-
+          "sticky top-0 left-0 z-50 w-full bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-b border-gray-200/80 dark:border-gray-800 shadow-xs",
+          "transition-transform duration-300 ease-in-out",
+          isNavHidden ? "-translate-y-full" : "translate-y-0",
+          isMobile ? "h-14 px-3" : "h-16 px-3 md:px-6",
         )}
       >
-        <div className="flex flex-col  justify-center md:py-3 md:px-5  sm:pr-3 px-2 h-full">
-
-          <div className="flex  justify-between py-3     h-full">
-            <LOGO />
-            {(
-              <div className="hidden md:flex flex-col items-center gap-[5px] h-full md:block w-full">
-                {shouldShowNavbar && (
-                  <div className="md:w-[485px] lg:w-[585px] ">
-
-                    <FindTabsNav mobile={false} tabs={FilterOfPages} />
-                  </div>
-                )}
+        <div className="w-full max-w-full mx-auto flex items-center justify-between h-full gap-2 sm:gap-4">
+          <LOGO />
+          <div className="hidden md:flex items-center justify-center flex-1 mx-2 lg:mx-4 min-w-0">
+            {shouldShowNavbar ? (
+              <div className="w-fit flex justify-center">
+                <FindTabsNav mobile={false} tabs={FilterOfPages} />
               </div>
+            ) : (
+              <TabsNav mobile={false} tabs={pages} />
             )}
-            <TopRight isMobile={isMobile} />
           </div>
-
-
-          {(
-            <div className="hidden md:flex flex-col items-center gap-[5px] h-full md:block -my-1">
-              {!shouldShowNavbar && (
-                <TabsNav mobile={false} tabs={pages} />
-              )}
-            </div>
-          )}
-
-
+          <TopRight isMobile={isMobile} />
         </div>
-        {/* {!isMobile && !shouldShowNavbar && <PersistentHeader>
-          <div className="flex h-14 items-center justify-around px-20 ">
-            <TabsNav mobile={false} tabs={pages} containerClassName="shadow-none border-none bg-transparent" />
-          </div>
-        </PersistentHeader>} */}
-
       </div>
 
-      <main
-        className={cn(
-          "flex-1 bg-card",
-          // shouldShowNavbar ? "pt-21" : "pt-29",
-          isMobile ? "pt-3" : "",
-        )}
-      >
-        {!shouldShowNavbar && ismobile && <TabsNav mobile={false} tabs={pages} />}
-        {/* {!shouldShowNavbar && (
-          <div className="mb-3 ">
-            <FilterBarLayout pages={pages} />
-          </div>
-        )} */}
-        {children}
+      <main className={cn("flex-1 bg-card relative")}>
+        <div className="relative z-10">
+          {/* {!shouldShowNavbar && (
+            <div className="mb-3 ">
+              <FilterBarLayout pages={pages} />
+            </div>
+          )} */}
+          {children}
+        </div>
       </main>
       <div className="w-full border-1 mt-10" />
 
-      <div className="flex flex-col items-center px-auto">
-        <Footer />
-      </div>
+      <Footer />
       {/* CUSTOM LOGIN AD POPUP */}
-      {showAdPopup && !hasDismissed && (
-        <PopLogin setHasDismissed={setHasDismissed} setShowAdPopup={setShowAdPopup} />
-      )}
-      <MobileNavWrapper content={<div className="flex h-14 items-center justify-around">
-        <BottomNav />
-      </div>} isMobile={isMobile} />
+      {/* {showAdPopup && !hasDismissed && (
+        <PopLogin
+          setHasDismissed={setHasDismissed}
+          setShowAdPopup={setShowAdPopup}
+        />
+      )} */}
+      <MobileNavWrapper
+        content={
+          <div className="flex h-14 items-center justify-around">
+            <BottomNav />
+          </div>
+        }
+        isMobile={isMobile}
+      />
     </div>
   );
 };
 
-
 export default NavWrapper;
-
-
-
-

@@ -104,20 +104,20 @@ export function AllReservations({
         <EmptyBookings variant={variant} />
       ) : (
         <div className="space-y-6">
-          {tripsdata.map((val: ReservationCardProps) => (
+          {tripsdata.map((val: any) => (
             <div key={val._id} className="space-y-6">
               <ReservationCard
-                hotelId={val.hotelId}
+                hotelId={val.hotelId || val._id}
                 _id={val._id}
-                hotelName={val.hotelName}
-                thumbnail={val.thumbnail}
-                checkIn={val.checkIn}
-                checkOut={val.checkOut}
+                hotelName={val.hotelName || val.title || "Reservation"}
+                thumbnail={val.thumbnail || "/room1.png"}
+                checkIn={val.checkIn || val.bookingDate}
+                checkOut={val.checkOut || val.bookingDate}
                 guests={{
-                  adults: val.guests.adults,
-                  children: val.guests.children,
+                  adults: val.guests?.adults ?? 1,
+                  children: val.guests?.children ?? 0,
                 }}
-                bookingId={val.bookingId}
+                bookingId={val.bookingId || val.bookingReference}
                 status={val.status}
                 onCheckDetails={() => setDetails({ id: val._id, open: true })}
               />
@@ -161,7 +161,10 @@ export function ReservationCard({
   onCheckDetails,
 }: ReservationCardProps) {
   const router = useRouter();
+  const { t } = useTranslation();
   const isConfirmed = status === "confirmed";
+
+  const totalGuests = (Number(guests?.adults) || 1) + (Number(guests?.children) || 0);
 
   return (
     <Card className="rounded-xl bg-background shadow-sm border border-border/40 hover:shadow-md transition-all duration-300">
@@ -192,27 +195,31 @@ export function ReservationCard({
 
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs md:text-sm text-muted-foreground">
                 <p>
-                  <span className="font-medium text-foreground">{useTranslation().t("trips.checkIn")}</span>{" "}
-                  {new Date(checkIn).toLocaleDateString("en-IN", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  })}
+                  <span className="font-medium text-foreground">{t("trips.checkIn")}</span>{" "}
+                  {checkIn && !isNaN(new Date(checkIn).getTime())
+                    ? new Date(checkIn).toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })
+                    : "—"}
                 </p>
                 <span className="text-border hidden sm:inline">•</span>
                 <p>
-                  <span className="font-medium text-foreground">{useTranslation().t("trips.checkOut")}</span>{" "}
-                  {new Date(checkOut).toLocaleDateString("en-IN", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  })}
+                  <span className="font-medium text-foreground">{t("trips.checkOut")}</span>{" "}
+                  {checkOut && !isNaN(new Date(checkOut).getTime())
+                    ? new Date(checkOut).toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })
+                    : "—"}
                 </p>
                 <span className="text-border hidden sm:inline">•</span>
                 <p>
-                  <span className="font-medium text-foreground">{useTranslation().t("trips.guests")}</span>{" "}
-                  {guests.adults + guests.children}
-                  {guests.adults + guests.children === 1 ? ` ${useTranslation().t("trips.person")}` : ` ${useTranslation().t("trips.people")}`}
+                  <span className="font-medium text-foreground">{t("trips.guests")}</span>{" "}
+                  {totalGuests}
+                  {totalGuests === 1 ? ` ${t("trips.person")}` : ` ${t("trips.people")}`}
                 </p>
               </div>
             </div>
@@ -230,7 +237,7 @@ export function ReservationCard({
                     : "border-amber-500/30 bg-amber-50/50 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400"
                 )}
               >
-                {isConfirmed ? useTranslation().t("trips.confirmed") : status.charAt(0).toUpperCase() + status.slice(1)}
+                {isConfirmed ? t("trips.confirmed") : status.charAt(0).toUpperCase() + status.slice(1)}
               </Badge>
 
               <span className="text-xs text-muted-foreground font-mono bg-muted/40 px-2 py-0.5 rounded border border-border/30">
@@ -244,7 +251,7 @@ export function ReservationCard({
               className="px-5 py-2 w-full sm:w-fit text-xs md:text-sm font-medium border-border/60 hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all duration-300 rounded-lg shadow-sm"
               onClick={onCheckDetails}
             >
-              {useTranslation().t("trips.details")}
+              {t("trips.details")}
             </Button>
           </div>
         </div>

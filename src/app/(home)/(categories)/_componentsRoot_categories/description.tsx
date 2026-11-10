@@ -1,40 +1,61 @@
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-;
+"use client";
 
-export function Decription({ data }: {
-  data: {
-    name: string,
-    description: string
-  }
-}) {
+import React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export type DescriptionProps = {
+  data?: {
+    name?: string;
+    description: string;
+    city?: string;
+    address?: string;
+  };
+  hotelName?: string;
+  name?: string;
+  description?: string;
+  city?: string;
+  address?: string;
+  className?: string;
+};
+
+export function Decription({
+  data,
+  description: directDesc,
+  className,
+}: DescriptionProps) {
+  const pathname = usePathname();
+
+  const descText = data?.description || directDesc || "";
+  const isLong = descText.length > 130;
+
+  if (!descText) return null;
+
+  const descriptionHref = `${pathname.replace(/\/$/, "")}/description`;
+
   return (
-    <Accordion
-      type="single"
-      collapsible
-      defaultValue="shipping"
-      className="w-full dark:border-zinc-800"
-    >
-      <AccordionItem value="shipping" className="border-b-0 gap-2">
-        <AccordionTrigger className="hover:no-underline py-4">
-          <div className="flex flex-col gap-1 text-left">
+    <div className={cn("space-y-2", className)}>
+      {/* 2-3 lines clamped preview */}
+      <div className="relative">
+        <p className="text-xs sm:text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 line-clamp-3">
+          {descText}
+        </p>
 
-            <h3 className="text-[18px] font-bold text-smooth font-sans dark:text-zinc-500 text-zinc-700 tracking-tight leading-tight">
-              {data.name}
-            </h3>
-          </div>
-        </AccordionTrigger>
-        <AccordionContent>
-          {/* Description: Clean, readable size with relaxed line height */}
-          <p className="text-[14px] leading-relaxed text-zinc-600 dark:text-zinc-400 whitespace-pre-wrap">
-            {data.description}
-          </p>
-        </AccordionContent>
-      </AccordionItem>
-    </Accordion>
+        {isLong && (
+          <Link
+            href={descriptionHref}
+            className="group inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-foreground hover:text-primary dark:hover:text-primary underline underline-offset-4 decoration-zinc-400 hover:decoration-primary transition-all cursor-pointer mt-1.5"
+          >
+            <span>Show full</span>
+            <ChevronRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        )}
+      </div>
+    </div>
   );
 }
+
+export const HotelDescription = Decription;
+export default Decription;

@@ -7,7 +7,7 @@ type Props = {}
 const TopLoader = (props: Props) => {
     return (
         <NextTopLoader
-            color="#155d32ff"
+            color="#067529ff"
             initialPosition={0.08}
             crawlSpeed={200}
             height={3}
@@ -15,7 +15,7 @@ const TopLoader = (props: Props) => {
             showSpinner={false}
             easing="ease"
             speed={500}
-            shadow="0 0 10px #2a873eff,0 0 5px #0f7533ff"
+            shadow="0 0 10px #21d469ff,0 0 5px #31ba58ff"
         />
     )
 }

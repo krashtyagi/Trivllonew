@@ -1,21 +1,20 @@
 "use client";
 import { currentUser } from "../user.service";
-import { useQuery } from "@tanstack/react-query";
-import { userAccessToken } from "@/constants/auth";
+import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
 import {
   getHotels,
-  getHotelDetails,
   getHotelAvailability,
   getHotelsForSearch,
-  getHotelPolicies,
-  getHotelReviews,
-  getNewHotels,
   SearchCity,
   HotelsSearch,
+  getNewHotels,
+  getRankedHotels,
+  getHotelDetails,
 } from "./hotel.service";
 import { getBookingById, getMyBookings } from "../booking/booking.service";
 import { Filters } from "@/context/NuqsContentProvider";
 import { CompanyType } from "@/app/(home)/(categories)/_componentsRoot_categories/reviews";
+import { userAccessToken } from "@/types/auth";
 
 export const useSearchCity = (query: string) => {
   return useQuery({
@@ -29,6 +28,7 @@ export const useSearchCity = (query: string) => {
     enabled: !!query,
   });
 };
+
 export const useGetNewHotels = () => {
   return useQuery({
     queryKey: ["gethotels_home"],
@@ -36,9 +36,25 @@ export const useGetNewHotels = () => {
     staleTime: Infinity,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
-
     refetchOnReconnect: true,
     retry: false,
+  });
+};
+
+export const useGetRankedHotels = (rank: string) => {
+  return useInfiniteQuery({
+    queryKey: ["ranked_hotels", rank],
+    queryFn: ({ pageParam = 1 }) =>
+      getRankedHotels(rank, pageParam as number, 10),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => {
+      if (lastPage?.hasMore) return lastPage.page + 1;
+      return undefined;
+    },
+    enabled: !!rank,
+    staleTime: 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
   });
 };
 
@@ -48,12 +64,15 @@ export const useGetHotelReviews = (
 ) => {
   return useQuery({
     queryKey: ["hotel_reviews", companyId, CompanyType],
-    queryFn: () => getHotelReviews(companyId, CompanyType),
+    queryFn: async () => {
+      const { getHotelReviews } = await import("./hotel.service");
+      return getHotelReviews(companyId, CompanyType);
+    },
     staleTime: Infinity,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
     refetchOnReconnect: true,
-    retry: false, // optional
+    retry: false,
     enabled: !!companyId && !!CompanyType,
   });
 };
@@ -61,12 +80,15 @@ export const useGetHotelReviews = (
 export const useGetHotelPolicies = (id: string) => {
   return useQuery({
     queryKey: ["hotel_policies", id],
-    queryFn: () => getHotelPolicies(id),
+    queryFn: async () => {
+      const { getHotelPolicies } = await import("./hotel.service");
+      return getHotelPolicies(id);
+    },
     staleTime: Infinity,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
     refetchOnReconnect: true,
-    retry: false, // optional
+    retry: false,
   });
 };
 
@@ -75,10 +97,10 @@ export const useBookingByIdQuery = ({ id }: { id: string }) => {
     queryKey: ["booking_by_id", id],
     queryFn: () => getBookingById(id),
     staleTime: 10000,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
     refetchOnReconnect: true,
-    retry: false, // optional
+    retry: false,
   });
 };
 export const useMyBookingsQuery = () => {
@@ -86,27 +108,25 @@ export const useMyBookingsQuery = () => {
     queryKey: ["my_bookings"],
     queryFn: () => getMyBookings(),
     staleTime: 200000,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
     refetchOnReconnect: true,
-    retry: false, // optional
+    retry: false,
   });
 };
 
 export const useCurrentUser = () => {
-  const token =
-    typeof window !== "undefined" && localStorage.getItem(userAccessToken);
   return useQuery({
     queryKey: ["current_user"],
     queryFn: currentUser,
-    staleTime: 2000,
+    staleTime: 5 * 60 * 1000,
     refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    refetchOnMount: true,
     refetchOnReconnect: true,
-    enabled: !!token,
-    retry: false, // optional
+    retry: false,
   });
 };
+
 export const useHotelSearch = ({
   destination,
   checkIn,
@@ -129,8 +149,16 @@ export const useHotelSearch = ({
       adults,
       children,
     ],
-    queryFn: () =>
-      HotelsSearch({ destination, checkIn, checkOut, adults, children }),
+    queryFn: async () => {
+      const res = await HotelsSearch({
+        destination,
+        checkIn,
+        checkOut,
+        adults,
+        children,
+      });
+      return res?.data ?? res;
+    },
     staleTime: 20000,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
@@ -139,32 +167,17 @@ export const useHotelSearch = ({
     enabled: !!destination && !!checkIn && !!checkOut,
   });
 };
+
 export const useGetHotelsByFiltersDemo = (val: Filters, page: number = 1) => {
   return useQuery({
     queryKey: ["hotels_by_params", val, page],
-
     queryFn: () => getHotels(val, page),
-
     staleTime: 3 * 1000, // 3 seconds
     refetchOnWindowFocus: false,
     refetchOnMount: false,
     refetchOnReconnect: false,
   });
 };
-
-// export const useGetHotelsByFilters = ({_id,address,amenities,city,description,images,isFavorite,isFeatured,location,name,
-//   numReviews,rating,roomTypes,createdAt,distanceFromCenter,isActive,updatedAt,vendorId
-// }:Hotel) =>{
-//   return useQuery({
-//     queryKey: ["hotels_by_params"],
-//     queryFn: getHotels,
-//     staleTime: 3 * 1000,
-//     gcTime: 5 * 60 * 1000,
-//     refetchOnWindowFocus: false,
-//     refetchOnMount: false,
-//     refetchOnReconnect: true,
-//   })
-// }
 
 export const useHotelsQuery = () => {
   return useQuery({
@@ -200,13 +213,13 @@ export const useHotelDetailsQuery = (hotelId: string) => {
     queryKey: ["hotel_details", hotelId],
     queryFn: () => getHotelDetails(hotelId),
     enabled: !!hotelId,
-    refetchOnMount: true,
+    refetchOnMount: false,
     refetchOnWindowFocus: false,
-
     refetchOnReconnect: true,
-    staleTime: 60 * 1000,
+    staleTime: 5 * 60 * 1000,
   });
 };
+
 type AvailabilityParams = {
   hotelId: string;
   checkIn?: Date;
@@ -241,40 +254,3 @@ export const useHotelAvailabilityQuery = (
     staleTime: 0,
   });
 };
-
-// export const useHotelAvailabilityQuery = ({
-//   hotelId,
-//   checkIn,
-//   checkOut,
-//   adults,
-//   children,
-// }: {
-//   hotelId: string;
-//   checkIn?: Date | null;
-//   checkOut?: Date | null;
-//   adults: number;
-//   children: number;
-// }) => {
-//   const isBookingMode = !!checkIn && !!checkOut;
-
-//   return useQuery({
-//     queryKey: [
-//       "hotel_availability",
-//       // hotelId,
-//       // checkIn?.toISOString(),
-//       // checkOut?.toISOString(),
-//       // adults,
-//       // children,
-//     ],
-//     queryFn: () =>
-//       getHotelAvailability(
-//         hotelId,
-//         checkIn!.toISOString(),
-//         checkOut!.toISOString(),
-//         adults,
-//         children,
-//       ),
-//     enabled: !!hotelId && isBookingMode && !!checkIn && !!checkOut,
-//     staleTime: Infinity,
-//   });
-// };

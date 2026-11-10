@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import React, { useEffect } from "react";
 import {
   QueryClient,
@@ -9,27 +9,18 @@ import MobileValueProvider from "@/context/mobile-value";
 import { NuqsAdapter } from "nuqs/adapters/react";
 import { Payment, useHotelStore } from "@/store/hotel.store";
 const MainProvider = ({ children }: { children: React.ReactNode }) => {
-  const queryClient = new QueryClient();
-  // // const theme = localStorage.getItem("theme")
-  // const { setPayments } = useHotelStore();
-  // useEffect(()=>{
-  //   setPayments(null as unknown as Payment);
-  // },[])
+  const [queryClient] = React.useState(() => new QueryClient());
+
+  React.useEffect(() => {
+    if (typeof window !== "undefined") {
+      (window as any).__hasLoadedApp = true;
+    }
+  }, []);
 
   return (
-
     <NuqsAdapter>
       <QueryClientProviderLib client={queryClient}>
-        {/* <ThemeProvider
-
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange>
-        </ThemeProvider> */}
-        <MobileValueProvider>
-          {children}
-        </MobileValueProvider>
+        <MobileValueProvider>{children}</MobileValueProvider>
       </QueryClientProviderLib>
     </NuqsAdapter>
   );
