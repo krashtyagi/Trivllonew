@@ -79,17 +79,27 @@ export async function generateMetadata({
     alternates: {
       canonical: canonicalUrl,
     },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-image-preview": "large",
-        "max-video-preview": -1,
-        "max-snippet": -1,
-      },
-    },
+    robots:
+      post.noIndex || post.slug === "best-weekend-getaways-from-delhi"
+        ? {
+            index: false,
+            follow: false,
+            googleBot: {
+              index: false,
+              follow: false,
+            },
+          }
+        : {
+            index: true,
+            follow: true,
+            googleBot: {
+              index: true,
+              follow: true,
+              "max-image-preview": "large",
+              "max-video-preview": -1,
+              "max-snippet": -1,
+            },
+          },
     openGraph: {
       type: "article",
       locale: LOCALE,

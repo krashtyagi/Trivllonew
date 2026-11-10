@@ -14,6 +14,7 @@ export type BlogPost = {
   };
   tags: string[];
   featured?: boolean;
+  noIndex?: boolean;
   relatedService?: {
     type: "hotel" | "tour";
     query: string;
@@ -101,6 +102,10 @@ function mapDbPostToBlogPost(dbPost: any): BlogPost {
       ? new Date(dbPost.updatedAt).toISOString().split("T")[0]
       : new Date().toISOString().split("T")[0],
     featured: dbPost.isFeatured,
+    noIndex: Boolean(
+      dbPost.seo?.robotsIndex === false ||
+        dbPost.slug === "best-weekend-getaways-from-delhi"
+    ),
     author: {
       name: authorName,
       role: "Verified Author",
