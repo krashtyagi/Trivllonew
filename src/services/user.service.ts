@@ -27,10 +27,12 @@ export const currentUser = async () => {
     }
 
     return res.data;
-  } catch (error) {
-    if (typeof window !== "undefined") {
-      localStorage.removeItem(userAccessToken);
-      localStorage.removeItem("refreshToken");
+  } catch (error: any) {
+    if (error?.response?.status === 401) {
+      if (typeof window !== "undefined") {
+        localStorage.removeItem(userAccessToken);
+        localStorage.removeItem("refreshToken");
+      }
     }
     return null;
   }
