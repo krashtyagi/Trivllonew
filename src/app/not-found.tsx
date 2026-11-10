@@ -4,7 +4,7 @@ import { SITE_NAME } from "@/lib/seo.config";
 
 export const metadata: Metadata = {
   title: `Page Not Found | ${SITE_NAME}`,
-  description: `The page you're looking for doesn't exist. Return to ${SITE_NAME} to continue exploring hotels, tours, and adventures.`,
+  description: `The page you're looking for doesn't exist. Return to ${SITE_NAME} to continue exploring hotels and tours.`,
   robots: { index: false, follow: true },
 };
 

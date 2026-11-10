@@ -53,20 +53,10 @@ export const metadata: Metadata = {
 
   keywords: [
     "Trivllo",
-    "trivllo",
-    "trivllo.com",
     "Trivllo Hotels",
     "Trivllo Tours",
-    "Trivllo Booking",
-    "Trivllo India",
-    "Trivllo Hotel Booking",
-    "Trivllo Tour Packages",
-    "Hotel Booking India",
-    "Tour Packages India",
-    "Book Hotels Online",
-    "Best Hotels India",
-    "Travel Platform India",
-    ...DEFAULT_KEYWORDS,
+    "Hotel Booking",
+    "Tour Packages",
   ],
 
   authors: [
