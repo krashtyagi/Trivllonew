@@ -111,12 +111,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // ── Dynamic Blog Article Pages ──
   const blogPosts = await getAllBlogPosts();
-  const blogPages: MetadataRoute.Sitemap = blogPosts.map((post) => ({
-    url: `${SITE_URL}/blog/${post.slug}`,
-    lastModified: new Date(post.updatedAt || post.publishedAt),
-    changeFrequency: "weekly",
-    priority: 0.8,
-  }));
+  const blogPages: MetadataRoute.Sitemap = blogPosts
+    .filter(
+      (post) =>
+        !post.noIndex && post.slug !== "best-weekend-getaways-from-delhi"
+    )
+    .map((post) => ({
+      url: `${SITE_URL}/blog/${post.slug}`,
+      lastModified: new Date(post.updatedAt || post.publishedAt),
+      changeFrequency: "weekly",
+      priority: 0.8,
+    }));
 
   return [...staticPages, ...blogPages];
 }
