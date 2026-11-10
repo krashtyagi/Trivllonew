@@ -1,11 +1,10 @@
 /**
  * Centralized SEO configuration for Trivllo
  * All SEO-related constants, helpers, and JSON-LD generators live here.
- *
- * FOCUS: Hotels & Tours ONLY (no cabs, adventures, bikes)
  */
 
 import trivlloData from "@/../trivllo.json";
+import type { Metadata } from "next";
 
 // ─── Core Constants ────────────────────────────────────────────────────────────
 
@@ -16,91 +15,12 @@ export const OG_IMAGE = `/og-main-preview.png`;
 export const LOGO_URL = `/trivllo-logo.svg`;
 export const LOCALE = "en_IN";
 
-export const DEFAULT_KEYWORDS = [
-  // ── Brand keywords (critical for brand search) ──
+export const DEFAULT_KEYWORDS: string[] = [
   "Trivllo",
-  "trivllo",
-  "trivllo.com",
-  "Trivllo.com",
   "Trivllo Hotels",
   "Trivllo Tours",
-  "Trivllo Booking",
-  "Trivllo India",
-  "Trivllo Hotel Booking",
-  "Trivllo Tour Packages",
-  "Trivllo Travel",
-  `${SITE_NAME} App`,
-
-  // ── Hotels & Stays ──
   "Hotel Booking",
-  "Book Hotels Online",
-  "Best Hotels India",
-  "Online Hotel Booking",
-  "Affordable Hotels India",
-  "Premium Stays India",
-  "Luxury Hotels India",
-  "Budget Hotels India",
-  "5 Star Hotels India",
-  "Boutique Hotels India",
-  "Resorts Booking India",
-  "Heritage Hotels India",
-  "Homestays India",
-  "Villa Booking India",
-  "Cottage Rentals India",
-  "Vacation Rentals India",
-  "Serviced Apartments India",
-  "Farm Stays India",
-  "Pet Friendly Hotels",
-  "Free Cancellation Hotels",
-  "Pay at Hotel",
-  "Instant Hotel Booking",
-
-  // ── Tours & Packages ──
-  "Tour Packages India",
-  "Guided Tours India",
-  "Holiday Packages India",
-  "Travel Packages India",
-  "Cultural Tours India",
-  "Wildlife Safari Tours",
-  "Heritage Tours India",
-  "Group Tours India",
-  "Family Tour Packages",
-  "Honeymoon Packages India",
-  "Solo Travel Tours India",
-  "Golden Triangle Tour",
-  "Kerala Tour Packages",
-  "Rajasthan Tour Packages",
-  "Himachal Tour Packages",
-  "Goa Holiday Packages",
-  "Custom Tour Packages",
-  "Weekend Getaway India",
-
-  // ── Popular Destinations ──
-  "Hotels in Goa",
-  "Hotels in Mumbai",
-  "Hotels in Delhi",
-  "Hotels in Jaipur",
-  "Hotels in Kerala",
-  "Hotels in Manali",
-  "Hotels in Udaipur",
-  "Hotels in Rishikesh",
-  "Hotels in Shimla",
-  "Hotels in Ooty",
-  "Hotels in Andaman",
-  "Tours in Rajasthan",
-  "Tours in Kerala",
-  "Tours in Himachal",
-
-  // ── Travel & Booking ──
-  "Travel Platform India",
-  "Online Travel Agency India",
-  "Best Travel App India",
-  "Domestic Travel Booking",
-  "India Tourism",
-  "Travel Deals India",
-  "Hotel + Tour Packages",
-  "24x7 Travel Support",
-  "Eco Friendly Stays",
+  "Tour Packages",
 ];
 
 // ─── Per-page SEO Data ─────────────────────────────────────────────────────────
@@ -118,77 +38,40 @@ export const PAGE_SEO: Record<string, PageSEO> = {
   // ── Home ──
   home: {
     title: `${SITE_NAME} — Book Hotels & Tours in India | trivllo.com`,
-    description: `${SITE_NAME} is India's trusted travel platform. Book premium hotels, resorts, homestays, and curated tour packages across India. Best prices, instant confirmation, 24/7 support.`,
+    description: `${SITE_NAME} is India's travel platform for booking hotels, resorts, homestays, and tour packages. Best prices, instant confirmation, and 24/7 support.`,
     canonical: "/",
-    keywords: [
-      ...DEFAULT_KEYWORDS,
-      "book hotels online India",
-      "best travel platform India",
-      "cheap hotels near me",
-      "tour packages near me",
-    ],
   },
 
   // ── Hotels ──
   hotels: {
     title: `Book Hotels & Stays Across India | ${SITE_NAME}`,
-    description: `Find and book the best hotels, resorts, and homestays across India on ${SITE_NAME}. Compare prices, read reviews, and secure the lowest rates with instant confirmation.`,
+    description: `Find and book hotels, resorts, and homestays across India on ${SITE_NAME}. Compare prices, amenities, and secure your stay with instant confirmation.`,
     canonical: "/hotels",
-    keywords: [
-      ...DEFAULT_KEYWORDS,
-      "book hotels",
-      "luxury hotels India",
-      "budget hotels",
-      "resorts near me",
-      "homestays India",
-    ],
   },
 
   hotelsFind: {
     title: `Search & Filter Hotels | ${SITE_NAME}`,
-    description: `Search from thousands of hotels with advanced filters. Compare prices, amenities, ratings & locations to find your perfect stay on ${SITE_NAME}.`,
+    description: `Search hotels with filters. Compare prices, amenities, ratings, and locations to find your stay on ${SITE_NAME}.`,
     canonical: "/hotels/find",
-    keywords: [
-      ...DEFAULT_KEYWORDS,
-      "search hotels",
-      "filter hotels by price",
-      "hotel comparison",
-      "find hotels near me",
-    ],
   },
 
   // ── Tours ──
   tours: {
     title: `Book Guided Tours & Holiday Packages | ${SITE_NAME}`,
-    description: `Discover curated holiday packages and guided tours across India on ${SITE_NAME}. Expert guides, secure bookings, and customized itineraries for every traveler.`,
+    description: `Discover curated holiday packages and guided tours across India on ${SITE_NAME}. Flexible dates and verified itineraries.`,
     canonical: "/tours",
-    keywords: [
-      ...DEFAULT_KEYWORDS,
-      "guided tours India",
-      "holiday packages",
-      "curated travel packages",
-      "group tours",
-      "family vacation India",
-    ],
   },
 
   toursFind: {
     title: `Search & Filter Tours | ${SITE_NAME}`,
-    description: `Browse and filter from hundreds of curated tour packages. Find the perfect guided tour with flexible dates and group sizes on ${SITE_NAME}.`,
+    description: `Browse and filter curated tour packages on ${SITE_NAME}.`,
     canonical: "/tours/find",
-    keywords: [
-      ...DEFAULT_KEYWORDS,
-      "search tours",
-      "find tour packages",
-      "compare tours India",
-      "tour deals",
-    ],
   },
 
   // ── Auth ──
   login: {
     title: `Login or Sign Up | ${SITE_NAME}`,
-    description: `Sign in to your ${SITE_NAME} account to manage bookings, wishlists, and travel plans. New user? Create a free account in seconds.`,
+    description: `Sign in to your ${SITE_NAME} account to manage bookings and travel plans.`,
     canonical: "/login",
     noIndex: true,
   },
@@ -196,179 +79,118 @@ export const PAGE_SEO: Record<string, PageSEO> = {
   // ── Profile / Personal ──
   profile: {
     title: `My Profile | ${SITE_NAME}`,
-    description: `Manage your ${SITE_NAME} profile, bookings, payment methods, and travel preferences all in one place.`,
+    description: `Manage your ${SITE_NAME} profile, bookings, and travel preferences.`,
     canonical: "/profile",
     noIndex: true,
   },
 
   book: {
     title: `Complete Your Booking | ${SITE_NAME}`,
-    description: `Securely complete your hotel or tour booking on ${SITE_NAME}. Review your details, apply coupons, and pay with confidence.`,
+    description: `Complete your booking securely on ${SITE_NAME}.`,
     canonical: "/book",
     noIndex: true,
   },
 
   booknow: {
     title: `Confirm & Pay | ${SITE_NAME}`,
-    description: `Finalize your reservation on ${SITE_NAME}. Secure payment gateway with instant booking confirmation.`,
+    description: `Finalize your reservation securely on ${SITE_NAME}.`,
     canonical: "/booknow",
     noIndex: true,
   },
 
   // ── Policy / Details Pages ──
   aboutUs: {
-    title: `About Trivllo — India's Trusted Hotel & Tour Booking Platform`,
-    description: `Learn about ${SITE_NAME}, India's innovative travel platform founded in ${trivlloData.founded}. We make premium hotel stays and curated tour experiences accessible to everyone.`,
+    title: `About ${SITE_NAME} — Hotel & Tour Booking Platform`,
+    description: `Learn about ${SITE_NAME}, India's travel platform for hotel stays and curated tour experiences.`,
     canonical: "/about-us",
     ogType: "article",
-    keywords: [
-      SITE_NAME,
-      `about ${SITE_NAME}`,
-      "travel startup India",
-      "Gwalior startup",
-      "travel technology company",
-      "hotel booking platform",
-    ],
   },
 
   privacyPolicy: {
     title: `Privacy Policy | ${SITE_NAME}`,
-    description: `Read ${SITE_NAME}'s privacy policy. Learn how we collect, use, and protect your personal data when you use our hotel and tour booking platform.`,
+    description: `Read ${SITE_NAME}'s privacy policy. Learn how we collect, use, and protect your personal data.`,
     canonical: "/privacy-policy",
     ogType: "article",
   },
 
   termsOfServices: {
     title: `Terms of Service | ${SITE_NAME}`,
-    description: `Review ${SITE_NAME}'s terms and conditions for using our hotel and tour booking services. Know your rights and responsibilities.`,
+    description: `Review ${SITE_NAME}'s terms and conditions for using our hotel and tour booking services.`,
     canonical: "/terms-of-services",
     ogType: "article",
   },
 
   partnerWithUs: {
     title: `Partner With Us | List Your Property or Tour on ${SITE_NAME}`,
-    description: `Grow your business by partnering with ${SITE_NAME}. List your hotel, resort, homestay, or tour service and reach millions of travelers across India.`,
+    description: `Partner with ${SITE_NAME} to list your hotel, resort, homestay, or tour service.`,
     canonical: "/partner-with-us",
-    keywords: [
-      SITE_NAME,
-      "list hotel online",
-      "partner with travel platform",
-      "hotel listing India",
-      "tour operator partnership",
-    ],
   },
 
   cancellationPolicy: {
     title: `Cancellation & Refund Policy | ${SITE_NAME}`,
-    description: `Understand ${SITE_NAME}'s cancellation and refund policies. Hassle-free cancellations with transparent refund timelines for all bookings.`,
+    description: `Understand ${SITE_NAME}'s cancellation and refund policies for bookings.`,
     canonical: "/cancellation-policy",
     ogType: "article",
   },
 
   bookingPolicy: {
     title: `Booking Policy | ${SITE_NAME}`,
-    description: `Read ${SITE_NAME}'s booking policy. Understand booking confirmation, modification rules, and payment terms for hotels and tours.`,
+    description: `Read ${SITE_NAME}'s booking policy and reservation terms.`,
     canonical: "/booking-policy",
     ogType: "article",
   },
 
   codeOfConduct: {
     title: `Code of Conduct | ${SITE_NAME}`,
-    description: `${SITE_NAME}'s community code of conduct. Guidelines for guests, hosts, and partners to ensure safe and respectful travel experiences.`,
+    description: `${SITE_NAME}'s community code of conduct for guests and hosts.`,
     canonical: "/code-of-conduct",
     ogType: "article",
   },
 
   secureBookingsAndPayments: {
     title: `Secure Bookings & Payments | ${SITE_NAME}`,
-    description: `Learn about ${SITE_NAME}'s secure payment infrastructure. PCI-compliant processing, encrypted transactions, and verified booking guarantees.`,
+    description: `Learn about ${SITE_NAME}'s secure payment processing and verified booking guarantees.`,
     canonical: "/secure-bookings-and-payments",
     ogType: "article",
   },
 
   trustedHostPolicy: {
     title: `Trusted Host Policy | ${SITE_NAME}`,
-    description: `Discover how ${SITE_NAME} verifies and maintains quality standards for all listed properties. Our trusted host program ensures safe, reliable stays.`,
+    description: `Discover how ${SITE_NAME} maintains quality standards and property verification for safe stays.`,
     canonical: "/trusted-host-policy",
     ogType: "article",
   },
 
   // ── Blog ──
   blog: {
-    title: `Travel Blog, Destination Guides & Hotel Tips | ${SITE_NAME}`,
-    description: `Explore insider travel guides, luxury & budget hotel recommendations, 7-day tour itineraries, and smart booking secrets across India on ${SITE_NAME}.`,
+    title: `Travel Blog & Guides | ${SITE_NAME}`,
+    description: `Explore travel guides, hotel recommendations, and tour itineraries on ${SITE_NAME}.`,
     canonical: "/blog",
-    keywords: [
-      ...DEFAULT_KEYWORDS,
-      "travel blog India",
-      "best hotel guides",
-      "tour itineraries India",
-      "Indore travel guide",
-      "Rajasthan tour guide",
-      "weekend getaways Delhi",
-      "smart hotel booking tips",
-    ],
   },
 };
 
 // ─── JSON-LD Structured Data Generators ────────────────────────────────────────
 
-/** Organization schema — injected once in the root layout */
+/** Organization schema — injected in the root layout */
 export function generateOrganizationJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
     name: SITE_NAME,
-    alternateName: [
-      "Trivllo",
-      "trivllo",
-      "Trivllo.com",
-      "trivllo.com",
-      "Trivllo Hotels",
-      "Trivllo Tours",
-      "Trivllo India",
-      "Trivllo Travel",
-    ],
     url: SITE_URL,
     logo: {
       "@type": "ImageObject",
       url: `${SITE_URL}${LOGO_URL}`,
-      width: 512,
-      height: 512,
     },
     image: [`${SITE_URL}${OG_IMAGE}`, `${SITE_URL}${LOGO_URL}`],
-    foundingDate: `${trivlloData.founded}`,
-    description: `${SITE_NAME} is India's trusted travel platform for booking hotels, resorts, homestays, and curated tour packages. Based in ${trivlloData.headquarters.city}, ${trivlloData.headquarters.state}.`,
     email: SITE_EMAIL,
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: trivlloData.headquarters.city,
-      addressRegion: trivlloData.headquarters.state,
-      addressCountry: trivlloData.headquarters.country,
-    },
-    sameAs: [
-      // Add your social profiles here when available:
-      // "https://www.instagram.com/trivllo",
-      // "https://x.com/trivllo",
-      // "https://www.facebook.com/trivllo",
-      // "https://www.linkedin.com/company/trivllo",
-      // "https://www.youtube.com/@trivllo",
-    ],
     contactPoint: {
       "@type": "ContactPoint",
       email: SITE_EMAIL,
       contactType: "customer service",
       availableLanguage: ["English", "Hindi"],
     },
-    knowsAbout: [
-      "Hotel Booking",
-      "Tour Packages",
-      "Travel in India",
-      "Homestays",
-      "Resorts",
-      "Holiday Packages",
-    ],
   };
 }
 
@@ -379,17 +201,9 @@ export function generateWebSiteJsonLd() {
     "@type": "WebSite",
     "@id": `${SITE_URL}/#website`,
     name: SITE_NAME,
-    alternateName: [
-      "Trivllo",
-      "trivllo",
-      "Trivllo.com",
-      "trivllo.com",
-      "Trivllo Hotels",
-      "Trivllo Tours",
-    ],
     url: SITE_URL,
     image: `${SITE_URL}${OG_IMAGE}`,
-    description: `${SITE_NAME} — India's trusted platform for booking hotels and curated tour packages. Best prices, instant confirmation, 24/7 support.`,
+    description: `${SITE_NAME} — Book Hotels & Tours in India`,
     publisher: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
@@ -429,75 +243,24 @@ export function generateBreadcrumbJsonLd(
   };
 }
 
-/** TravelAgency schema — more specific than Organization for travel */
+/** TravelAgency schema */
 export function generateTravelAgencyJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "TravelAgency",
     "@id": `${SITE_URL}/#travelagency`,
     name: SITE_NAME,
-    alternateName: ["Trivllo", "trivllo.com", "Trivllo Hotels & Tours"],
     url: SITE_URL,
     logo: {
       "@type": "ImageObject",
       url: `${SITE_URL}${LOGO_URL}`,
     },
     image: `${SITE_URL}${OG_IMAGE}`,
-    description: `${SITE_NAME} is India's premier travel booking platform offering hotels, resorts, homestays, and curated tour packages across India.`,
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: trivlloData.headquarters.city,
-      addressRegion: trivlloData.headquarters.state,
-      addressCountry: "IN",
-    },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: "26.2659639",
-      longitude: "78.2112098",
-    },
-    priceRange: "₹₹",
-    openingHoursSpecification: {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: [
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday",
-        "Sunday",
-      ],
-      opens: "00:00",
-      closes: "23:59",
-    },
-    areaServed: {
-      "@type": "Country",
-      name: "India",
-    },
-    makesOffer: [
-      {
-        "@type": "Offer",
-        itemOffered: {
-          "@type": "Service",
-          name: "Hotel Booking",
-          description:
-            "Book premium hotels, resorts, homestays, and villas across India",
-        },
-      },
-      {
-        "@type": "Offer",
-        itemOffered: {
-          "@type": "Service",
-          name: "Tour Packages",
-          description:
-            "Curated guided tours and holiday packages across India with expert guides",
-        },
-      },
-    ],
+    description: `${SITE_NAME} is an online travel booking platform for hotels and tour packages across India.`,
   };
 }
 
-/** FAQPage schema — for policy pages */
+/** FAQPage schema */
 export function generateFAQJsonLd(
   faqs: { question: string; answer: string }[],
 ) {
@@ -580,8 +343,6 @@ export function generateBlogCollectionJsonLd(
 
 // ─── Metadata Helper ───────────────────────────────────────────────────────────
 
-import type { Metadata } from "next";
-
 /**
  * Generate a full Next.js Metadata object from a PageSEO key.
  * Usage: `export const metadata = buildMetadata("aboutUs");`
@@ -590,15 +351,12 @@ export function buildMetadata(pageKey: keyof typeof PAGE_SEO): Metadata {
   const seo = PAGE_SEO[pageKey];
   if (!seo) throw new Error(`SEO config not found for page: ${pageKey}`);
 
-  return {
+  const metadata: Metadata = {
     title: seo.title,
     description: seo.description,
-    keywords: seo.keywords ?? DEFAULT_KEYWORDS,
-
     alternates: {
       canonical: seo.canonical,
     },
-
     robots: seo.noIndex
       ? { index: false, follow: false }
       : {
@@ -612,7 +370,6 @@ export function buildMetadata(pageKey: keyof typeof PAGE_SEO): Metadata {
             "max-snippet": -1,
           },
         },
-
     openGraph: {
       type: (seo.ogType ?? "website") as "website" | "article",
       locale: LOCALE,
@@ -629,7 +386,6 @@ export function buildMetadata(pageKey: keyof typeof PAGE_SEO): Metadata {
         },
       ],
     },
-
     twitter: {
       card: "summary_large_image",
       title: seo.title,
@@ -637,4 +393,10 @@ export function buildMetadata(pageKey: keyof typeof PAGE_SEO): Metadata {
       images: [OG_IMAGE],
     },
   };
+
+  if (seo.keywords && seo.keywords.length > 0) {
+    metadata.keywords = seo.keywords;
+  }
+
+  return metadata;
 }
