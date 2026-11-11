@@ -56,10 +56,16 @@ const tours = [
   "Custom Packages",
 ];
 
-const companyLinks = [
+type CompanyLink = {
+  label: string;
+  href: string;
+  external?: boolean;
+};
+
+const companyLinks: CompanyLink[] = [
   { label: "About Us", href: "/about-us" },
   { label: "Careers", href: "/careers" },
-  { label: "Partner With Us", href: partnerUrl, external: true },
+  { label: "Partner With Us", href: "/partner-with-us" },
   { label: "Blog", href: "/blog" },
   { label: "Contact Us", href: "/contact-us" },
 ];
@@ -611,14 +617,12 @@ export function Footer() {
                 About Us
               </Link>
               <span className="text-white/20">|</span>
-              <a
-                href={partnerUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href="/partner-with-us"
                 className="transition hover:text-emerald-300"
               >
                 Partner With Us
-              </a>
+              </Link>
             </div>
 
             {/* Official App Store Download Badges */}

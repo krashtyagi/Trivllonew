@@ -122,43 +122,8 @@ export const PAGE_SEO: Record<string, PageSEO> = {
 
   partnerWithUs: {
     title: `Partner With Us | List Your Property or Tour on ${SITE_NAME}`,
-    description: `Partner with ${SITE_NAME} to list your hotel, resort, homestay, or tour service.`,
+    description: `Partner with ${SITE_NAME} to list your hotel, resort, homestay, or tour service. Zero setup fees and instant confirmed bookings.`,
     canonical: "/partner-with-us",
-  },
-
-  cancellationPolicy: {
-    title: `Cancellation & Refund Policy | ${SITE_NAME}`,
-    description: `Understand ${SITE_NAME}'s cancellation and refund policies for bookings.`,
-    canonical: "/cancellation-policy",
-    ogType: "article",
-  },
-
-  bookingPolicy: {
-    title: `Booking Policy | ${SITE_NAME}`,
-    description: `Read ${SITE_NAME}'s booking policy and reservation terms.`,
-    canonical: "/booking-policy",
-    ogType: "article",
-  },
-
-  codeOfConduct: {
-    title: `Code of Conduct | ${SITE_NAME}`,
-    description: `${SITE_NAME}'s community code of conduct for guests and hosts.`,
-    canonical: "/code-of-conduct",
-    ogType: "article",
-  },
-
-  secureBookingsAndPayments: {
-    title: `Secure Bookings & Payments | ${SITE_NAME}`,
-    description: `Learn about ${SITE_NAME}'s secure payment processing and verified booking guarantees.`,
-    canonical: "/secure-bookings-and-payments",
-    ogType: "article",
-  },
-
-  trustedHostPolicy: {
-    title: `Trusted Host Policy | ${SITE_NAME}`,
-    description: `Discover how ${SITE_NAME} maintains quality standards and property verification for safe stays.`,
-    canonical: "/trusted-host-policy",
-    ogType: "article",
   },
 
   // ── Blog ──
