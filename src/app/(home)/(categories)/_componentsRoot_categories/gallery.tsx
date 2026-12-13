@@ -36,6 +36,7 @@ const Gallery = ({
                 )}
                 alt={sections?.[0]?.images?.[0]?.alt || "Featured view"}
                 loading="eager"
+                fetchPriority="high"
                 decoding="async"
                 className="absolute inset-0 w-full h-full object-cover"
               />
@@ -105,6 +106,7 @@ const Gallery = ({
                         src={optimizedSrc}
                         alt={image.alt || "Property photo"}
                         loading={isMain ? "eager" : "lazy"}
+                        fetchPriority={isMain ? "high" : "auto"}
                         decoding="async"
                         className="absolute inset-0 w-full h-full object-cover hover:grayscale-60 transition-opacity"
                       />

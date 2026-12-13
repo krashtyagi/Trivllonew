@@ -10,13 +10,13 @@ import TopLoader from "./toploader";
 
 import trivlloData from "@/../trivllo.json";
 
-import JsonLd from "@/components/seo/JsonLd";
 import {
-  generateOrganizationJsonLd,
-  generateWebSiteJsonLd,
-  generateTravelAgencyJsonLd,
   DEFAULT_KEYWORDS,
-} from "@/lib/seo.config";
+  OG_IMAGE,
+  ROBOTS_INDEX_FOLLOW,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/seo";
 import { GoogleAnalytics } from "@next/third-parties/google";
 
 const geistSans = Geist({
@@ -42,48 +42,28 @@ const dancingScript = Dancing_Script({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(trivlloData.contact.website),
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
 
   title: {
-    default: `${trivlloData.company_name} — Book Hotels & Tours in India | trivllo.com`,
-    template: `%s | ${trivlloData.company_name}`,
+    default: `${SITE_NAME} — Book Verified Hotels & Tours in India`,
+    template: `%s | ${SITE_NAME}`,
   },
 
-  description: `${trivlloData.company_name} (trivllo.com) is India's trusted travel platform. Book premium hotels, resorts, homestays, and curated tour packages across India. Best prices, instant confirmation, and 24/7 support.`,
+  description: `${SITE_NAME} is India's travel discovery and hotel booking platform. Compare verified hotels, resorts, homestays, and curated tour packages across India with transparent pricing and instant confirmation.`,
 
-  keywords: [
-    "Trivllo",
-    "Trivllo Hotels",
-    "Trivllo Tours",
-    "Hotel Booking",
-    "Tour Packages",
-  ],
+  keywords: DEFAULT_KEYWORDS,
 
   authors: [
     {
-      name: `${trivlloData.company_name} Team`,
+      name: `${SITE_NAME} Team`,
     },
   ],
 
-  creator: trivlloData.company_name,
-  publisher: trivlloData.company_name,
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
 
-  alternates: {
-    canonical: "/",
-  },
-
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-      "max-video-preview": -1,
-      "max-snippet": -1,
-    },
-  },
-  // google-site-verification=
+  robots: ROBOTS_INDEX_FOLLOW,
   verification: {
     google: "185_4dmYsPnC_HqaFGhTqHj2m_YhyptqlcA7JbzhvHA",
     other: {
@@ -100,39 +80,32 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: trivlloData.contact.website,
-    siteName: trivlloData.company_name,
-
-    title: `${trivlloData.company_name} — Book Hotels & Tours in India | trivllo.com`,
-
-    description: `${trivlloData.company_name} is India's trusted platform for booking hotels, resorts, homestays, and curated tour packages. Best prices guaranteed.`,
-
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: `${SITE_NAME} — Book Verified Hotels & Tours in India`,
+    description: `${SITE_NAME} is India's travel platform for booking verified hotels, resorts, homestays, and curated tour packages.`,
     images: [
       {
-        url: `/og-main-preview.png`,
+        url: OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: `${trivlloData.company_name} — Book Hotels & Tours in India`,
+        alt: `${SITE_NAME} — Book Verified Hotels & Tours in India`,
       },
     ],
   },
 
   twitter: {
     card: "summary_large_image",
-
-    title: `${trivlloData.company_name} — Book Hotels & Tours in India`,
-
-    description: `India's trusted platform for booking hotels and curated tour packages. Best prices, instant confirmation.`,
-
-    images: [`/og-main-preview.png`],
+    title: `${SITE_NAME} — Book Verified Hotels & Tours in India`,
+    description:
+      "Discover and book verified hotels, resorts, homestays, and curated tour packages across India.",
+    images: [OG_IMAGE],
   },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   themeColor: "#015e09",
 };
 
@@ -146,11 +119,6 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${outfit.variable} ${dancingScript.variable} antialiased `}
       >
-        {/* ── JSON-LD Structured Data for SEO ── */}
-        <JsonLd data={generateOrganizationJsonLd()} />
-        <JsonLd data={generateWebSiteJsonLd()} />
-        <JsonLd data={generateTravelAgencyJsonLd()} />
-
         <MainProvider>
           <TopLoader />
 

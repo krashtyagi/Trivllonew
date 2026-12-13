@@ -1,28 +1,15 @@
-'use client'
-import { NuqsContextProvider } from "@/context/NuqsContentProvider";
-import { cn } from "@/lib/utils";
-import { CommonPagesStyles } from "@/styles/commonpages-styles";
-import dynamic from "next/dynamic";
 import React from "react";
-const NavWrapper = dynamic(() => import("@/components/navbar/nav.wraper"), {
-  ssr: false,
-});
+import NavWrapper from "@/components/navbar/nav.wraper";
+import { NuqsContextProvider } from "@/context/NuqsContentProvider";
 
-
-
-const layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export default function HomeLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-
     <NavWrapper>
-      <NuqsContextProvider>
-
-
-        {children}
-      </NuqsContextProvider>
-
+      <NuqsContextProvider>{children}</NuqsContextProvider>
     </NavWrapper>
-
   );
-};
-
-export default layout;
+}

@@ -1,84 +1,123 @@
-"use client";
-
-import { cn } from "@/lib/utils";
-import React, { Suspense } from "react";
-import { ErrorBoundary } from "react-error-boundary";
-import { HotelPageSkeleton } from "@/components/ui/skeleton";
-import { MessageModal } from "@/components/messagemodal";
-import { ScrollToTop } from "../../../../../../../scrolltoto";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useParam } from "@/services/dailyfunctions";
-import { useTourServiceDetails } from "@/services/tours/tours.queries";
-import TourServicesDetails, {
-  TourServiceData,
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from "@tanstack/react-query";
+import JsonLd from "@/components/seo/JsonLd";
+import TourServiceClient from "./_components/tour-service-client";
+import type {
   TourServiceResponse,
+  TourServiceData,
   TourService,
   TourCompany,
 } from "./_components/HotelItems";
+import {
+  buildMetadata,
+  DEFAULT_KEYWORDS,
+  generateBreadcrumbJsonLd,
+  generateTouristTripJsonLd,
+  SITE_NAME,
+} from "@/lib/seo";
+import { getTourServiceDetailsServer } from "@/lib/server/tours";
+import { optimizeCloudinaryUrl, IMAGE_PRESETS } from "@/lib/image-optimizer";
 
-export type {
-  TourServiceResponse,
-  TourServiceData,
-  TourService,
-  TourCompany,
+export type { TourServiceResponse, TourServiceData, TourService, TourCompany };
+
+export const revalidate = 60;
+
+type PageProps = {
+  params: Promise<{ serviceid: string }>;
 };
 
-const TourServiceDetailsPage = () => {
-  const [isBookingMode] = React.useState(false);
-  const router = useRouter();
-  const searchParams = useSearchParams();
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { serviceid } = await params;
+  const response = await getTourServiceDetailsServer(serviceid);
 
-  React.useEffect(() => {
-    try {
-      localStorage.removeItem("nextRoute");
-      localStorage.removeItem("like");
-    } catch {}
-  }, []);
-  const serviceId = useParam("serviceid");
-
-  React.useEffect(() => {
-    if (serviceId) {
-      if (
-        searchParams.get("amenities") === "true" ||
-        searchParams.get("features") === "true"
-      ) {
-        router.replace(`/tours/services/${serviceId}/amenities`);
-      } else if (searchParams.get("description") === "true") {
-        router.replace(`/tours/services/${serviceId}/description`);
-      }
-    }
-  }, [searchParams, serviceId, router]);
-
-  const { data: tourDetailsData, isLoading } =
-    useTourServiceDetails(serviceId);
-
-  if (!tourDetailsData || !tourDetailsData.data?.company || isLoading) {
-    return (
-      <div className="w-full">
-        <ScrollToTop />
-        <HotelPageSkeleton />
-      </div>
-    );
+  if (!response?.data?.service || !response?.data?.company) {
+    notFound();
   }
 
-  return (
-    <div className="w-full">
-      <ErrorBoundary
-        fallback={
-          <MessageModal title="Error" description="Something went wrong" />
-        }
-      >
-        <Suspense fallback={<HotelPageSkeleton />}>
-          <ScrollToTop />
-          <TourServicesDetails
-            data={tourDetailsData.data as TourServiceData}
-            loading={isLoading || !tourDetailsData.data}
-            isBookingMode={isBookingMode}
-          />
-        </Suspense>
-      </ErrorBoundary>
-    </div>
-  );
-};
+  const { service, company } = response.data;
+  const city = (company.city || "").trim() || "India";
+  const seoTitle = `${service.title} (${service.duration || "Tour Package"}) by ${company.name} | ${SITE_NAME}`;
+  const seoDescription = `Book ${service.title} in ${city} organized by ${company.name}. Inspect day-wise itinerary, inclusions, duration, and verified pricing on ${SITE_NAME}.`;
 
-export default TourServiceDetailsPage;
+  const rawImg = service.images?.[0]?.url || company.images?.[0]?.url;
+  const heroImage = rawImg
+    ? optimizeCloudinaryUrl(rawImg, IMAGE_PRESETS.detailGalleryMain)
+    : undefined;
+
+  return buildMetadata({
+    title: seoTitle,
+    description: seoDescription,
+    canonical: `/tours/services/${serviceid}`,
+    keywords: [
+      ...DEFAULT_KEYWORDS,
+      service.title,
+      company.name,
+      `${city} tour package`,
+      ...(service.destinations || []),
+    ],
+    ogTitle: seoTitle,
+    ogDescription: seoDescription,
+    images: heroImage
+      ? [
+          {
+            url: heroImage,
+            width: 1200,
+            height: 630,
+            alt: `${service.title} — ${company.name}`,
+          },
+        ]
+      : undefined,
+  });
+}
+
+export default async function TourServiceDetailsPage({ params }: PageProps) {
+  const { serviceid } = await params;
+  const response = await getTourServiceDetailsServer(serviceid);
+
+  if (!response?.data?.service || !response?.data?.company) {
+    notFound();
+  }
+
+  const { service, company } = response.data;
+  const imageUrls = (service.images || [])
+    .map((img) => img?.url)
+    .filter((u): u is string => Boolean(u));
+
+  const queryClient = new QueryClient();
+  queryClient.setQueryData(["getTourServiceDetails", serviceid], response);
+
+  return (
+    <>
+      <JsonLd
+        data={generateTouristTripJsonLd({
+          id: serviceid,
+          title: service.title,
+          description: service.description,
+          destinations: service.destinations,
+          images: imageUrls,
+          providerName: company.name,
+          providerId: company.companyId,
+          price: service.price,
+        })}
+      />
+      <JsonLd
+        data={generateBreadcrumbJsonLd([
+          { name: "Home", url: "/" },
+          { name: "Tours", url: "/tours" },
+          { name: company.name, url: `/tours/${company.companyId}` },
+          { name: service.title, url: `/tours/services/${serviceid}` },
+        ])}
+      />
+      <HydrationBoundary state={dehydrate(queryClient)}>
+        <TourServiceClient serviceId={serviceid} initialData={response} />
+      </HydrationBoundary>
+    </>
+  );
+}

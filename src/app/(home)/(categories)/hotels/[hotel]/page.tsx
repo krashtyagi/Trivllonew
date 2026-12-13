@@ -1,87 +1,141 @@
-"use client";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from "@tanstack/react-query";
+import JsonLd from "@/components/seo/JsonLd";
+import HotelDetailsClient from "./_components/hotel-details-client";
+import {
+  buildMetadata,
+  DEFAULT_KEYWORDS,
+  generateBreadcrumbJsonLd,
+  generateHotelJsonLd,
+  SITE_NAME,
+} from "@/lib/seo";
+import {
+  getHomeHotelsServer,
+  getHotelDetailsServer,
+} from "@/lib/server/hotels";
+import { toCitySlug } from "@/lib/server/destinations";
+import { optimizeCloudinaryUrl, IMAGE_PRESETS } from "@/lib/image-optimizer";
+import { formatAddress } from "@/lib/utils";
 
-import { cn } from "@/lib/utils";
-import React, { Suspense, useEffect } from "react";
-import { ErrorBoundary } from "react-error-boundary";
-import { ScrollToTop } from "../../../../../../scrolltoto";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+export const revalidate = 60;
 
-import HotelItems from "./_components/HotelItems";
-import { useHotelStore } from "@/store/hotel.store";
-import { HotelPageSkeleton, Skeleton } from "@/components/ui/skeleton";
-import { useHotelDetailsQuery } from "@/services/hotel/querys";
-import HotelContextProvider from "./_providers_context/hotel-contextProvider";
-import { MessageModal } from "@/components/messagemodal";
-import { useIsMobile } from "@/hooks/use-mobile";
-
-const HotelDetails = () => {
-  const { date, guests } = useHotelStore();
-  const isBookingMode = !!date?.from && !!date?.to;
-  const ismobile = useIsMobile();
-  const router = useRouter();
-  const searchParams = useSearchParams();
-
-  React.useEffect(() => {
-    try {
-      localStorage.removeItem("nextRoute");
-      localStorage.removeItem("like");
-    } catch {}
-
-    if (typeof window !== "undefined" && !(window as any).__hasLoadedApp) {
-      useHotelStore.getState().setDate(undefined);
-    }
-  }, []);
-
-  const { hotel: hotelIdParam } = useParams();
-
-  const hotelId = Array.isArray(hotelIdParam)
-    ? hotelIdParam[0]
-    : hotelIdParam || "";
-
-  React.useEffect(() => {
-    if (hotelId) {
-      if (
-        searchParams.get("amenities") === "true" ||
-        searchParams.get("features") === "true"
-      ) {
-        router.replace(`/hotels/${hotelId}/amenities`);
-      } else if (searchParams.get("description") === "true") {
-        router.replace(`/hotels/${hotelId}/description`);
-      }
-    }
-  }, [searchParams, hotelId, router]);
-
-  const { data: hotelDetailsData } = useHotelDetailsQuery(hotelId);
-
-  if (!hotelDetailsData || !hotelDetailsData.name) {
-    return (
-      <div className="w-full">
-        <ScrollToTop />
-        <HotelPageSkeleton />
-      </div>
-    );
-  }
-
-  return (
-    <div className="w-full">
-      <ErrorBoundary
-        fallback={
-          <MessageModal title="Error" description="Something went wrong" />
-        }
-      >
-        <Suspense fallback={<HotelPageSkeleton />}>
-          <ScrollToTop />
-          <HotelContextProvider hotelId={hotelId}>
-            <HotelItems
-              hotel={hotelDetailsData as any}
-              loading={!hotelDetailsData || !hotelDetailsData.name}
-              isBookingMode={isBookingMode}
-            />
-          </HotelContextProvider>
-        </Suspense>
-      </ErrorBoundary>
-    </div>
-  );
+type PageProps = {
+  params: Promise<{ hotel: string }>;
 };
 
-export default HotelDetails;
+function getHeroHotelImageUrl(images: unknown): string | undefined {
+  if (!Array.isArray(images) || images.length === 0) return undefined;
+  const first = images[0];
+  const raw = typeof first === "string" ? first : (first as { url?: string })?.url;
+  if (!raw || !raw.trim()) return undefined;
+  return optimizeCloudinaryUrl(raw, IMAGE_PRESETS.detailGalleryMain);
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { hotel: hotelId } = await params;
+  const hotel = await getHotelDetailsServer(hotelId);
+
+  if (!hotel) {
+    notFound();
+  }
+
+  const city = (hotel.city || "").trim() || "India";
+  const nameHasCity = hotel.name.toLowerCase().includes(city.toLowerCase());
+  const seoTitle = nameHasCity
+    ? `${hotel.name} | Photos, Amenities & Booking | ${SITE_NAME}`
+    : `${hotel.name} in ${city} | Photos, Amenities & Booking | ${SITE_NAME}`;
+
+  const addressSummary = formatAddress(hotel.address);
+  const locationPhrase = addressSummary && addressSummary !== city
+    ? `${addressSummary}`
+    : city;
+
+  const baseDescription = `Explore ${hotel.name} in ${locationPhrase}. Discover rooms, verified amenities, location map, photographs and booking availability on ${SITE_NAME}.`;
+  const seoDescription =
+    baseDescription.length <= 165
+      ? baseDescription
+      : baseDescription.slice(0, 162).trimEnd() + "...";
+
+  const heroImage = getHeroHotelImageUrl(hotel.images);
+
+  return buildMetadata({
+    title: seoTitle,
+    description: seoDescription,
+    canonical: `/hotels/${hotel._id}`,
+    keywords: [
+      ...DEFAULT_KEYWORDS,
+      hotel.name,
+      `${hotel.name} ${city}`,
+      `hotels in ${city}`,
+      `${city} hotel booking`,
+      ...(hotel.amenities || []).slice(0, 5).map((a) => `${hotel.name} ${a.replace(/_/g, " ")}`),
+    ],
+    ogTitle: seoTitle,
+    ogDescription: seoDescription,
+    images: heroImage
+      ? [
+          {
+            url: heroImage,
+            width: 1200,
+            height: 630,
+            alt: `${hotel.name} in ${city}`,
+          },
+        ]
+      : undefined,
+  });
+}
+
+export default async function HotelDetailsPage({ params }: PageProps) {
+  const { hotel: hotelId } = await params;
+  const hotel = await getHotelDetailsServer(hotelId);
+
+  if (!hotel) {
+    notFound();
+  }
+
+  const homeHotelsRes = await getHomeHotelsServer();
+  const normalizedCity = (hotel.city || "").trim().toLowerCase();
+  const nearbyHotels = (homeHotelsRes.data || [])
+    .filter(
+      (candidate) =>
+        candidate._id !== hotel._id &&
+        (candidate.city || "").trim().toLowerCase() === normalizedCity,
+    )
+    .slice(0, 4);
+
+  const destinationSlug = normalizedCity ? toCitySlug(hotel.city) : undefined;
+
+  const queryClient = new QueryClient();
+  queryClient.setQueryData(["hotel_details", hotelId], hotel);
+
+  const breadcrumbItems = [
+    { name: "Home", url: "/" },
+    { name: "Hotels", url: "/hotels" },
+    ...(hotel.city && destinationSlug
+      ? [{ name: hotel.city, url: `/destinations/${destinationSlug}` }]
+      : []),
+    { name: hotel.name, url: `/hotels/${hotel._id}` },
+  ];
+
+  return (
+    <>
+      <JsonLd data={generateHotelJsonLd(hotel)} />
+      <JsonLd data={generateBreadcrumbJsonLd(breadcrumbItems)} />
+      <HydrationBoundary state={dehydrate(queryClient)}>
+        <HotelDetailsClient
+          hotelId={hotelId}
+          initialHotel={hotel}
+          nearbyHotels={nearbyHotels}
+          destinationSlug={destinationSlug}
+        />
+      </HydrationBoundary>
+    </>
+  );
+}

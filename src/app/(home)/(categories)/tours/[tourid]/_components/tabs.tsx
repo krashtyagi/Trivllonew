@@ -148,23 +148,23 @@ export function TabsLine({
 
       <div className="mx-auto w-full max-w-screen-2xl px-4 md:px-6 lg:px-10">
         <div className="flex flex-col lg:flex-row lg:gap-6 mb-5">
-          <main className="flex-1 space-y-5 border-b-1 mb-4">
+          <div className="flex-1 space-y-5 border-b-1 mb-4">
             <section id="description" className="scroll-mt-24 py-2 gap-2">
-              <h3 className="text-base sm:text-lg font-bold mb-1.5 dark:text-zinc-400 text-zinc-800">
+              <h2 className="text-base sm:text-lg font-bold mb-1.5 dark:text-zinc-400 text-zinc-800">
                 Description
-              </h3>
+              </h2>
               {content.description}
             </section>
             <section
               id="amenities"
               className="scroll-mt-24 border-t md:pt-4 pt-3"
             >
-              <h3 className="text-base sm:text-lg font-bold mb-1.5 dark:text-zinc-400 text-zinc-800">
-                Features & Amenities
-              </h3>
+              <h2 className="text-base sm:text-lg font-bold mb-1.5 dark:text-zinc-400 text-zinc-800">
+                Features &amp; Amenities
+              </h2>
               {content.amenities}
             </section>
-          </main>
+          </div>
         </div>
 
         <section

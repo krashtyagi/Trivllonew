@@ -1,85 +1,126 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from "@tanstack/react-query";
+import JsonLd from "@/components/seo/JsonLd";
+import TourDetailsClient from "./_components/tour-details-client";
+import {
+  buildMetadata,
+  DEFAULT_KEYWORDS,
+  generateBreadcrumbJsonLd,
+  generateTourOperatorJsonLd,
+  SITE_NAME,
+} from "@/lib/seo";
+import { getTourCompanyDetailsServer } from "@/lib/server/tours";
+import { toCitySlug } from "@/lib/server/destinations";
+import { optimizeCloudinaryUrl, IMAGE_PRESETS } from "@/lib/image-optimizer";
 
-"use client";
+export const revalidate = 60;
 
-import { cn } from "@/lib/utils";
-import React, { Suspense, useEffect } from "react";
-import { ErrorBoundary } from "react-error-boundary";
-import { ScrollToTop } from "../../../../../../scrolltoto";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
-
-import HotelItems from "./_components/HotelItems";
-import { HotelPageSkeleton, Skeleton } from "@/components/ui/skeleton";
-
-import { MessageModal } from "@/components/messagemodal";
-import { useIsMobile } from "@/hooks/use-mobile";
-import TourDetailsContextProvider from "./_providers_context/TourDetailsContextProvider";
-import { useParam } from "@/services/dailyfunctions";
-import { useTourDetailsQuery } from "@/services/tours/tours.queries";
-
-const HotelDetails = () => {
-  const [isBookingMode, setIsBookingMode] = React.useState(false);
-  const ismobile = useIsMobile();
-  const router = useRouter();
-  const searchParams = useSearchParams();
-
-  React.useEffect(() => {
-    try {
-      localStorage.removeItem("nextRoute");
-      localStorage.removeItem("like");
-    } catch {}
-  }, []);
-  const { hotel: hotelIdParam } = useParams();
-
-  const hotelId = useParam('tourid');
-
-  React.useEffect(() => {
-    if (hotelId) {
-      if (
-        searchParams.get("amenities") === "true" ||
-        searchParams.get("features") === "true"
-      ) {
-        router.replace(`/tours/${hotelId}/amenities`);
-      } else if (searchParams.get("description") === "true") {
-        router.replace(`/tours/${hotelId}/description`);
-      }
-    }
-  }, [searchParams, hotelId, router]);
-
-  const { data: tourDetailsData, isLoading: tourDetailsLoading } =
-    useTourDetailsQuery(hotelId);
-
-
-  if (!tourDetailsData || !tourDetailsData.data || tourDetailsLoading) {
-    return (
-      <div className="w-full">
-        <ScrollToTop />
-        <HotelPageSkeleton />
-      </div>
-    );
-  }
-
-
-
-
-
-  return (
-    <div className="w-full">
-      <ErrorBoundary fallback={<MessageModal title="Error" description="Something went wrong" />}>
-        <Suspense fallback={<HotelPageSkeleton />}>
-          <ScrollToTop />
-          <TourDetailsContextProvider tourid={hotelId}>
-            <HotelItems
-              data={tourDetailsData.data as any}
-              loading={!tourDetailsData || !tourDetailsData.data || tourDetailsLoading}
-              isBookingMode={isBookingMode}
-            />
-          </TourDetailsContextProvider>
-        </Suspense>
-      </ErrorBoundary>
-    </div>
-  );
+type PageProps = {
+  params: Promise<{ tourid: string }>;
 };
 
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { tourid } = await params;
+  const response = await getTourCompanyDetailsServer(tourid);
+  const company = response?.data?.company;
 
+  if (!company) {
+    notFound();
+  }
 
-export default HotelDetails;
+  const city = (company.city || "").trim() || "India";
+  const seoTitle = `${company.name} in ${city} | Tour Packages & Booking | ${SITE_NAME}`;
+  const seoDescription = `Explore guided tours and holiday packages by ${company.name} in ${city}. Compare verified itineraries, features, and transparent rates on ${SITE_NAME}.`;
+
+  const rawHero =
+    typeof company.images?.[0] === "string"
+      ? company.images[0]
+      : company.images?.[0]?.url;
+  const heroImage = rawHero
+    ? optimizeCloudinaryUrl(rawHero, IMAGE_PRESETS.detailGalleryMain)
+    : undefined;
+
+  return buildMetadata({
+    title: seoTitle,
+    description: seoDescription,
+    canonical: `/tours/${tourid}`,
+    keywords: [
+      ...DEFAULT_KEYWORDS,
+      company.name,
+      `${company.name} tours`,
+      `${city} tour packages`,
+      `tours in ${city}`,
+    ],
+    ogTitle: seoTitle,
+    ogDescription: seoDescription,
+    images: heroImage
+      ? [
+          {
+            url: heroImage,
+            width: 1200,
+            height: 630,
+            alt: `${company.name} — Tours in ${city}`,
+          },
+        ]
+      : undefined,
+  });
+}
+
+export default async function TourDetailsPage({ params }: PageProps) {
+  const { tourid } = await params;
+  const response = await getTourCompanyDetailsServer(tourid);
+
+  if (!response?.data?.company) {
+    notFound();
+  }
+
+  const { company } = response.data;
+  const destinationSlug = company.city ? toCitySlug(company.city) : undefined;
+  const imageUrls = (company.images || [])
+    .map((img) => (typeof img === "string" ? img : img?.url))
+    .filter((u): u is string => Boolean(u));
+
+  const queryClient = new QueryClient();
+  queryClient.setQueryData(["getTourDetails", tourid], response);
+
+  const breadcrumbItems = [
+    { name: "Home", url: "/" },
+    { name: "Tours", url: "/tours" },
+    ...(company.city && destinationSlug
+      ? [{ name: company.city, url: `/destinations/${destinationSlug}` }]
+      : []),
+    { name: company.name, url: `/tours/${tourid}` },
+  ];
+
+  return (
+    <>
+      <JsonLd
+        data={generateTourOperatorJsonLd({
+          id: tourid,
+          name: company.name,
+          description: company.description,
+          city: company.city,
+          state: company.state,
+          images: imageUrls,
+          rating: company.rating,
+          reviewsCount: company.reviews,
+        })}
+      />
+      <JsonLd data={generateBreadcrumbJsonLd(breadcrumbItems)} />
+      <HydrationBoundary state={dehydrate(queryClient)}>
+        <TourDetailsClient
+          tourId={tourid}
+          initialData={response}
+          destinationSlug={destinationSlug}
+        />
+      </HydrationBoundary>
+    </>
+  );
+}

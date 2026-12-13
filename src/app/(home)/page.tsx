@@ -1,51 +1,66 @@
+import type { Metadata } from "next";
 import {
   dehydrate,
   HydrationBoundary,
   QueryClient,
 } from "@tanstack/react-query";
 import HotelHomeClient from "./hotel-home-client";
+import JsonLd from "@/components/seo/JsonLd";
+import DestinationDirectoryLinks from "@/components/seo/DestinationDirectoryLinks";
+import {
+  buildMetadata,
+  generateCollectionPageJsonLd,
+  generateOrganizationJsonLd,
+  generateTravelAgencyJsonLd,
+  generateWebSiteJsonLd,
+} from "@/lib/seo";
+import { getHomeHotelsServer } from "@/lib/server/hotels";
+import { getAllActiveDestinationSummaries } from "@/lib/server/destinations";
 
-export const revalidate = 60; // ISR cache revalidation every 60s for lightning-fast loads
+export const dynamic = "force-dynamic";
 
-async function fetchHomeHotelsServer() {
-  try {
-    const rawBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000")
-      .trim()
-      .replace(/\/+$/, "");
-    const baseURL = rawBase.endsWith("/api/v1") ? rawBase : `${rawBase}/api/v1`;
-
-    const res = await fetch(`${baseURL}/hotels/home`, {
-      next: { revalidate: 60 },
-      headers: {
-        Accept: "application/json",
-      },
-    });
-
-    if (!res.ok) {
-      return { success: false, count: 0, data: [], sections: [] };
-    }
-    return res.json();
-  } catch (error) {
-    console.error("fetchHomeHotelsServer error:", error);
-    return { success: false, count: 0, data: [], sections: [] };
-  }
-}
+export const metadata: Metadata = buildMetadata("home");
 
 export default async function Page() {
   const queryClient = new QueryClient();
 
-  try {
-    await queryClient.prefetchQuery({
+  const [homeHotels, destinations] = await Promise.all([
+    queryClient.fetchQuery({
       queryKey: ["gethotels_home"],
-      queryFn: fetchHomeHotelsServer,
-    });
-  } catch (error) {
-    console.error("Error prefetching hotels/home on server:", error);
-  }
+      queryFn: getHomeHotelsServer,
+    }),
+    getAllActiveDestinationSummaries(),
+  ]);
+
+  const featuredCollectionItems = (homeHotels?.data || [])
+    .slice(0, 12)
+    .map((hotel) => ({
+      name: `${hotel.name} in ${hotel.city}`,
+      url: `/hotels/${hotel._id}`,
+      image: hotel.image,
+    }));
 
   return (
-    <HydrationBoundary state={dehydrate(queryClient)}>
-      <HotelHomeClient />
-    </HydrationBoundary>
+    <>
+      <JsonLd data={generateOrganizationJsonLd()} />
+      <JsonLd data={generateWebSiteJsonLd()} />
+      <JsonLd data={generateTravelAgencyJsonLd()} />
+      {featuredCollectionItems.length > 0 && (
+        <JsonLd
+          data={generateCollectionPageJsonLd({
+            name: "Featured Hotels & Verified Stays in India — Trivllo",
+            description:
+              "Explore verified hotels, resorts, and homestays across top destinations in India on Trivllo.",
+            url: "/",
+            items: featuredCollectionItems,
+          })}
+        />
+      )}
+
+      <HydrationBoundary state={dehydrate(queryClient)}>
+        <HotelHomeClient />
+        <DestinationDirectoryLinks destinations={destinations} focus="all" />
+      </HydrationBoundary>
+    </>
   );
 }
