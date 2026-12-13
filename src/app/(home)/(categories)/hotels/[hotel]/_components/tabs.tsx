@@ -63,7 +63,13 @@ export function TabsLine({
   if (!hotel) return null;
 
   const content: Record<TabKey, React.ReactNode> = {
-    overview: <LayoutGridDemo images={hotel.images} />,
+    overview: (
+      <LayoutGridDemo
+        images={hotel.images}
+        entityName={hotel.name}
+        city={hotel.city}
+      />
+    ),
     description: (
       <Decription
         data={{
@@ -180,11 +186,11 @@ export function TabsLine({
 
       <div className="mx-auto w-full max-w-screen-2xl px-4 md:px-6 lg:px-10">
         <div className="flex flex-col lg:flex-row lg:gap-6 mb-5">
-          <main className="flex-1 min-w-0 space-y-3">
+          <div className="flex-1 min-w-0 space-y-3">
             <section id="description" className=" py-2 gap-2">
-              <h3 className="text-base sm:text-lg font-bold capitalize mb-1.5 dark:text-zinc-400 text-zinc-800">
+              <h2 className="text-base sm:text-lg font-bold capitalize mb-1.5 dark:text-zinc-400 text-zinc-800">
                 {t("hotel.description")}
-              </h3>
+              </h2>
               {content.description}
             </section>
             <section
@@ -200,7 +206,7 @@ export function TabsLine({
             >
               {content.location}
             </section>
-          </main>
+          </div>
           <aside className="lg:w-[380px] flex-shrink-0">
             <div className="lg:sticky lg:top-24">
               {/* <CometCard translateDepth={5}> */}

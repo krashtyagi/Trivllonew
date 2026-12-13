@@ -77,6 +77,17 @@ const nextConfig: NextConfig = {
     ],
   },
 
+  // Permanent SEO redirects for legacy / singular route aliases
+  async redirects() {
+    return [
+      {
+        source: "/tour",
+        destination: "/tours",
+        permanent: true,
+      },
+    ];
+  },
+
   // Security headers applied to all routes
   async headers() {
     return [

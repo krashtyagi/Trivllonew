@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import Image, { StaticImageData } from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { RouterPush } from "../RouterPush";
 import { useHotelStore } from "@/store/hotel.store";
@@ -447,99 +448,102 @@ const Card = React.memo(
     }, [targetId, type, item.href, queryClient, router]);
 
     return (
-      <div
-        onClick={() => {
-          handlePrefetch();
-          onClick();
-        }}
-        // onMouseEnter={handlePrefetch}
-        // onPointerDown={handlePrefetch}
-        // onFocus={handlePrefetch}
-        className="w-[205px] sm:w-[245px] md:w-[265px] flex-none snap-start cursor-pointer group/card flex flex-col rounded-2xl bg-card border border-border/70 hover:shadow-xl hover:border-emerald-600/40 transition-all duration-300 overflow-hidden"
-      >
-        {/* Image container */}
-        <div className="relative aspect-[16/11] w-full overflow-hidden bg-muted">
-          {/* Rating Badge (top-left) */}
-          <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-[11px] font-bold shadow-md">
-            <Star className="w-3 h-3 fill-emerald-400 text-emerald-400" />
-            <span>
-              {typeof item.rating === "number" && item.rating > 0
-                ? item.rating.toFixed(1)
-                : "0.0"}
-            </span>
-            <span className="text-white/70 font-normal">
-              ({typeof item.numReviews === "number" ? item.numReviews : 0})
-            </span>
-          </div>
-
-          {/* Wishlist Heart Button (top-right) */}
-          <button
-            type="button"
-            onClick={handleLikeClick}
-            disabled={loading}
-            className="absolute top-2.5 right-2.5 z-10 p-1.5 rounded-full bg-black/40 hover:bg-black/65 backdrop-blur-md text-white transition-all shadow-md cursor-pointer active:scale-90"
-            aria-label="Save to wishlist"
-          >
-            <Heart
-              className={cn(
-                "w-4 h-4 transition-colors",
-                isLiked
-                  ? "fill-red-500 text-red-500 stroke-red-500"
-                  : "text-white",
-              )}
-            />
-          </button>
-
-          {/* Image */}
-          <Image
-            width={300}
-            height={210}
-            src={optimizeCloudinaryUrl(item.image, IMAGE_PRESETS.carouselCard)}
-            alt={item.title}
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-          />
-        </div>
-
-        {/* Details Container */}
-        <div className="p-3.5 flex flex-col gap-1 flex-1 justify-between">
-          <div className="space-y-1">
-            <h3 className="text-sm sm:text-base font-bold line-clamp-1 text-foreground group-hover/card:text-emerald-800 dark:group-hover/card:text-emerald-400 transition-colors">
-              {item.title}
-            </h3>
-            <div className="flex items-center gap-1 text-xs text-muted-foreground">
-              <MapPin className="h-3 w-3 shrink-0 text-muted-foreground" />
-              <span className="line-clamp-1">{item.location}</span>
-            </div>
-            {item.price != null && item.price > 0 && (
-              <p className="text-sm sm:text-base font-bold text-emerald-800 dark:text-emerald-400">
-                ₹{item.price.toLocaleString("en-IN")}
-                <span className="text-xs font-normal text-muted-foreground">
-                  {" "}
-                  {type === "tours" ? "/ person" : "/ night"}
-                </span>
-              </p>
+      <div className="w-[205px] sm:w-[245px] md:w-[265px] flex-none snap-start relative group/card flex flex-col rounded-2xl bg-card border border-border/70 hover:shadow-xl hover:border-emerald-600/40 transition-all duration-300 overflow-hidden">
+        {/* Wishlist Heart Button (top-right, kept outside Link for valid HTML) */}
+        <button
+          type="button"
+          onClick={handleLikeClick}
+          disabled={loading}
+          className="absolute top-2.5 right-2.5 z-20 p-1.5 rounded-full bg-black/40 hover:bg-black/65 backdrop-blur-md text-white transition-all shadow-md cursor-pointer active:scale-90"
+          aria-label="Save to wishlist"
+        >
+          <Heart
+            className={cn(
+              "w-4 h-4 transition-colors",
+              isLiked
+                ? "fill-red-500 text-red-500 stroke-red-500"
+                : "text-white",
             )}
+          />
+        </button>
+
+        <Link
+          href={item.href || "#"}
+          onClick={(e) => {
+            if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+              e.preventDefault();
+              handlePrefetch();
+              onClick();
+            }
+          }}
+          className="flex flex-col flex-1 cursor-pointer focus:outline-none"
+        >
+          {/* Image container */}
+          <div className="relative aspect-[16/11] w-full overflow-hidden bg-muted">
+            {/* Rating Badge (top-left) */}
+            <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-[11px] font-bold shadow-md">
+              <Star className="w-3 h-3 fill-emerald-400 text-emerald-400" />
+              <span>
+                {typeof item.rating === "number" && item.rating > 0
+                  ? item.rating.toFixed(1)
+                  : "0.0"}
+              </span>
+              <span className="text-white/70 font-normal">
+                ({typeof item.numReviews === "number" ? item.numReviews : 0})
+              </span>
+            </div>
+
+            {/* Image */}
+            <Image
+              width={300}
+              height={210}
+              src={optimizeCloudinaryUrl(item.image, IMAGE_PRESETS.carouselCard)}
+              alt={item.location ? `${item.title} — ${item.location}` : item.title}
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+            />
           </div>
 
-          {/* Amenities Row */}
-          <div className="mt-2 pt-2 border-t border-border/50 flex items-center gap-2.5 text-[10.5px] text-muted-foreground flex-wrap">
-            {(item.amenities && item.amenities.length > 0
-              ? item.amenities
-              : ["Free WiFi", "Free Parking", "Breakfast"]
-            )
-              .slice(0, 3)
-              .map((amenity, idx) => (
-                <span
-                  key={idx}
-                  className="flex items-center gap-1 whitespace-nowrap"
-                >
-                  {renderAmenityIcon(amenity)}
-                  <span>{amenity}</span>
-                </span>
-              ))}
+          {/* Details Container */}
+          <div className="p-3.5 flex flex-col gap-1 flex-1 justify-between">
+            <div className="space-y-1">
+              <h3 className="text-sm sm:text-base font-bold line-clamp-1 text-foreground group-hover/card:text-emerald-800 dark:group-hover/card:text-emerald-400 transition-colors">
+                {item.title}
+              </h3>
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                <MapPin className="h-3 w-3 shrink-0 text-muted-foreground" />
+                <span className="line-clamp-1">{item.location}</span>
+              </div>
+              {item.price != null && item.price > 0 && (
+                <p className="text-sm sm:text-base font-bold text-emerald-800 dark:text-emerald-400">
+                  ₹{item.price.toLocaleString("en-IN")}
+                  <span className="text-xs font-normal text-muted-foreground">
+                    {" "}
+                    {type === "tours" ? "/ person" : "/ night"}
+                  </span>
+                </p>
+              )}
+            </div>
+
+            {/* Amenities Row */}
+            <div className="mt-2 pt-2 border-t border-border/50 flex items-center gap-2.5 text-[10.5px] text-muted-foreground flex-wrap">
+              {(item.amenities && item.amenities.length > 0
+                ? item.amenities
+                : ["Free WiFi", "Free Parking", "Breakfast"]
+              )
+                .slice(0, 3)
+                .map((amenity, idx) => (
+                  <span
+                    key={idx}
+                    className="flex items-center gap-1 whitespace-nowrap"
+                  >
+                    {renderAmenityIcon(amenity)}
+                    <span>{amenity}</span>
+                  </span>
+                ))}
+            </div>
           </div>
-        </div>
+        </Link>
       </div>
     );
   },

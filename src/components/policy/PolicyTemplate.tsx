@@ -158,13 +158,13 @@ export default function PolicyTemplate({ currentSlug }: PolicyTemplateProps) {
             </div>
           </aside>
 
-          <main className="lg:col-span-3">
+          <div className="lg:col-span-3">
             <div className="bg-card border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 md:p-10 shadow-sm">
               <div className="prose prose-zinc dark:prose-invert max-w-none">
                 {currentSection.paragraphs.map((p, idx) => renderParagraph(p, idx))}
               </div>
             </div>
-          </main>
+          </div>
 
         </div>
       </div>

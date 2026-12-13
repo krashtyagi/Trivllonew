@@ -2,14 +2,23 @@
 
 import Gallery from "@/app/(home)/(categories)/_componentsRoot_categories/gallery";
 import { HotelImage } from "@/types";
-import React, { Suspense } from "react";
+import React from "react";
 
-
-export function LayoutGridDemo({ images: imagelist, v = "default" }: { images?: (HotelImage | any)[], v?: "base4" | "default" }) {
+export function LayoutGridDemo({
+  images: imagelist,
+  v = "default",
+  entityName,
+  city,
+}: {
+  images?: (HotelImage | any)[];
+  v?: "base4" | "default";
+  entityName?: string;
+  city?: string;
+}) {
   if (!imagelist || imagelist.length === 0) {
     return (
       <div className="w-full py-8 text-center text-muted-foreground">
-        No tour images available
+        No images available
       </div>
     );
   }
@@ -18,19 +27,29 @@ export function LayoutGridDemo({ images: imagelist, v = "default" }: { images?: 
     ?.map((img) => (typeof img === "string" ? img : (img as any)?.url))
     ?.filter(Boolean);
 
+  if (imageUrls.length === 0) {
+    return (
+      <div className="w-full py-8 text-center text-muted-foreground">
+        No images available
+      </div>
+    );
+  }
+
+  const labelPrefix = entityName
+    ? `${entityName}${city ? ` in ${city}` : ""}`
+    : "Property";
+
   const featuredImage = imageUrls[0];
 
-  const gridImages = imageUrls
-    .slice(1, 5)
-    .map((src, idx) => ({
-      src,
-      alt: `Hotel view ${idx + 2}`,
-    }));
+  const gridImages = imageUrls.slice(1, 5).map((src, idx) => ({
+    src,
+    alt: `${labelPrefix} — Photo ${idx + 2}`,
+  }));
 
   while (gridImages.length < 4) {
     gridImages.push({
       src: featuredImage,
-      alt: "Featured hotel view (repeated)",
+      alt: `${labelPrefix} — Gallery View`,
     });
   }
 
@@ -42,7 +61,7 @@ export function LayoutGridDemo({ images: imagelist, v = "default" }: { images?: 
       type: "grid",
       images: chunk.map((src, idx) => ({
         src,
-        alt: `Hotel view ${idx + 6 + i}`,
+        alt: `${labelPrefix} — Photo ${idx + 6 + i}`,
       })),
     });
   }
@@ -52,7 +71,7 @@ export function LayoutGridDemo({ images: imagelist, v = "default" }: { images?: 
       images: [
         {
           src: featuredImage,
-          alt: "Featured hotel view",
+          alt: `${labelPrefix} — Main View`,
         },
       ],
     },
@@ -60,14 +79,15 @@ export function LayoutGridDemo({ images: imagelist, v = "default" }: { images?: 
       type: "grid",
       images: gridImages,
     },
-    ...additionalSections
+    ...additionalSections,
   ];
 
   return (
-    <div className="py-2 w-full ">
-
-      <Gallery sections={gallerySections} variant={v === "default" ? "default" : "base4"} />
-
+    <div className="py-2 w-full">
+      <Gallery
+        sections={gallerySections}
+        variant={v === "default" ? "default" : "base4"}
+      />
     </div>
   );
 }

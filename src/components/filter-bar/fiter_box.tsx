@@ -205,9 +205,9 @@ const FilterBox = ({
           <div className="absolute inset-0 bg-gradient-to-b from-white/30 via-white/5 to-white/70 pointer-events-none" />
 
           <div className="relative z-10 max-w-sm mb-1.5">
-            <h1 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 leading-[1.12]">
+            <p className="text-lg sm:text-xl font-black tracking-tight text-slate-900 leading-[1.12]">
               {isTour ? "Find Your Next Adventure" : "Find Your Perfect Stay"}
-            </h1>
+            </p>
             <p className="text-[10px] sm:text-[11px] text-slate-700 font-medium leading-tight mt-0.5 max-w-[280px]">
               {isTour
                 ? "Discover guided treks, rafting, and bespoke expeditions across India."

@@ -64,10 +64,10 @@ type CompanyLink = {
 
 const companyLinks: CompanyLink[] = [
   { label: "About Us", href: "/about-us" },
-  { label: "Careers", href: "/careers" },
+  { label: "Destinations", href: "/destinations" },
   { label: "Partner With Us", href: "/partner-with-us" },
   { label: "Blog", href: "/blog" },
-  { label: "Contact Us", href: "/contact-us" },
+  { label: "Contact Us", href: "/about-us#contact" },
 ];
 
 export function Footer() {
