@@ -469,9 +469,11 @@ const Card = React.memo(
 
         <Link
           href={item.href || "#"}
-          onClick={(e) => {
-            if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-              e.preventDefault();
+          target={item.href && item.href !== "#" ? "_blank" : undefined}
+          rel={item.href && item.href !== "#" ? "noopener noreferrer" : undefined}
+          onMouseEnter={handlePrefetch}
+          onClick={() => {
+            if (!item.href || item.href === "#") {
               handlePrefetch();
               onClick();
             }

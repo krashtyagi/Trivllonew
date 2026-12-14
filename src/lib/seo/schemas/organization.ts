@@ -7,6 +7,7 @@ export function generateOrganizationJsonLd(): Record<string, unknown> {
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
     name: SITE_NAME,
+    alternateName: ["trivllo", "trivllo.com"],
     url: SITE_URL,
     logo: {
       "@type": "ImageObject",
@@ -44,6 +45,7 @@ export function generateWebSiteJsonLd(): Record<string, unknown> {
     "@type": "WebSite",
     "@id": `${SITE_URL}/#website`,
     name: SITE_NAME,
+    alternateName: "trivllo",
     url: SITE_URL,
     publisher: {
       "@id": `${SITE_URL}/#organization`,
@@ -65,8 +67,9 @@ export function generateTravelAgencyJsonLd(): Record<string, unknown> {
     "@type": "TravelAgency",
     "@id": `${SITE_URL}/#travelagency`,
     name: SITE_NAME,
+    alternateName: "trivllo",
     url: SITE_URL,
-    image: `${SITE_URL}/og-main-preview.png`,
+    image: `${SITE_URL}/hotels/hotel-room.png`,
     email: trivlloData.contact.email,
     address: {
       "@type": "PostalAddress",

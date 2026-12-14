@@ -2,12 +2,15 @@ import trivlloData from "@/../trivllo.json";
 
 export const SITE_URL = trivlloData.contact.website.replace(/\/+$/, "");
 export const SITE_NAME = trivlloData.company_name;
-export const OG_IMAGE = "/og-main-preview.png";
+export const OG_IMAGE = "/hotels/hotel-room.png";
+export const TOUR_OG_IMAGE = "/tours/tour-image.png";
 export const LOGO_URL = "/trivllo-logo.svg";
 export const LOCALE = "en_IN";
 
 export const DEFAULT_KEYWORDS: string[] = [
-  "Trivllo", "trivllo", "t rivllo", "tr ivllo", "tri vllo", "triv llo",
+  "Trivllo",
+  "trivllo",
+  "trivllo.com",
   "hotel booking India",
   "book hotels online India",
   "best hotels in India",
@@ -71,7 +74,7 @@ export const PAGE_SEO = {
   home: {
     title: "Trivllo — Book Verified Hotels, Stays & Guided Tours Across India",
     description:
-      "Discover and book verified hotels, boutique stays, resorts, and curated tour packages across India on Trivllo with transparent pricing and instant confirmation.",
+      "Discover and book verified hotels, boutique stays, resorts, and curated tour packages across India on Trivllo (trivllo.com) with transparent pricing and instant confirmation.",
     canonical: "/",
     keywords: [
       ...DEFAULT_KEYWORDS,
@@ -124,6 +127,14 @@ export const PAGE_SEO = {
     ogTitle: "Guided Tours, Adventure & Holiday Packages | Trivllo",
     ogDescription:
       "Discover verified tour operators and curated multi-day itineraries across India on Trivllo.",
+    images: [
+      {
+        url: "/tours/tour-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Guided Tours & Holiday Packages in India — Trivllo",
+      },
+    ],
   },
   toursFind: {
     title: "Search Tour Packages & Activities | Trivllo",

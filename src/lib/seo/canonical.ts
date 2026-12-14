@@ -43,7 +43,7 @@ export function buildCanonicalUrl(pathname: string): string {
 /**
  * Resolves a possibly relative image URL to a fully qualified absolute URL.
  */
-export function resolveSeoImageUrl(imageUrl?: string | null, fallback = "/og-main-preview.png"): string {
+export function resolveSeoImageUrl(imageUrl?: string | null, fallback = "/hotels/hotel-room.png"): string {
   const target = imageUrl && imageUrl.trim() ? imageUrl.trim() : fallback;
   if (target.startsWith("http://") || target.startsWith("https://")) {
     return target;

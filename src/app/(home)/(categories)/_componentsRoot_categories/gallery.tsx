@@ -1,5 +1,23 @@
+"use client";
+
+import React, {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import { optimizeCloudinaryUrl, IMAGE_PRESETS } from "@/lib/image-optimizer";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Grid3X3,
+  RotateCcw,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
 
 type GalleryImage = {
   src: string;
@@ -12,6 +30,7 @@ type GallerySection = {
 };
 
 type GalleryVariant = "default" | "base4";
+
 const Gallery = ({
   sections,
   variant = "default",
@@ -132,17 +151,29 @@ const Gallery = ({
 
 export default Gallery;
 
-import * as React from "react";
-import { Button } from "@/components/ui/button";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/components/ui/drawer";
-import { Grid3X3, Minus, Plus } from "lucide-react";
+const DRAWER_PARAM = "draweropen";
+const DRAWER_PARAM_ALIAS = "draweropne";
+const FADE_DURATION_MS = 300;
+
+function isDrawerParamActive(search: string): boolean {
+  const params = new URLSearchParams(search);
+  return (
+    params.get(DRAWER_PARAM) === "true" ||
+    params.get(DRAWER_PARAM_ALIAS) === "true"
+  );
+}
+
+function buildUrlWithDrawerState(open: boolean): string {
+  const url = new URL(window.location.href);
+  if (open) {
+    url.searchParams.delete(DRAWER_PARAM_ALIAS);
+    url.searchParams.set(DRAWER_PARAM, "true");
+  } else {
+    url.searchParams.delete(DRAWER_PARAM);
+    url.searchParams.delete(DRAWER_PARAM_ALIAS);
+  }
+  return `${url.pathname}${url.search}${url.hash}`;
+}
 
 export function DrawerDemo({
   content,
@@ -151,42 +182,200 @@ export function DrawerDemo({
   content: React.ReactNode;
   sections: GallerySection[];
 }) {
-  const [goal, setGoal] = React.useState(350);
+  const [isMounted, setIsMounted] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
-  function onClick(adjustment: number) {
-    setGoal(Math.max(200, Math.min(400, goal + adjustment)));
-  }
+  const pushedHistoryRef = useRef(false);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rafRef = useRef<number | null>(null);
+
+  const totalImagesCount = sections.flatMap((s) => s.images).length;
+
+  const animateIn = useCallback(() => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setIsMounted(true);
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = requestAnimationFrame(() => {
+        setIsVisible(true);
+      });
+    });
+  }, []);
+
+  const animateOut = useCallback(() => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    setIsVisible(false);
+    setLightboxOpen(false);
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = setTimeout(() => {
+      setIsMounted(false);
+      closeTimerRef.current = null;
+    }, FADE_DURATION_MS);
+  }, []);
+
+  const openDrawer = useCallback(() => {
+    if (typeof window === "undefined") return;
+    if (!isDrawerParamActive(window.location.search)) {
+      const nextUrl = buildUrlWithDrawerState(true);
+      window.history.pushState(
+        { ...(window.history.state || {}), galleryDrawerOpen: true },
+        "",
+        nextUrl,
+      );
+      pushedHistoryRef.current = true;
+    }
+    animateIn();
+  }, [animateIn]);
+
+  const closeDrawer = useCallback(() => {
+    if (typeof window === "undefined") return;
+    if (pushedHistoryRef.current && isDrawerParamActive(window.location.search)) {
+      pushedHistoryRef.current = false;
+      window.history.back();
+      return;
+    }
+    if (isDrawerParamActive(window.location.search)) {
+      const cleanUrl = buildUrlWithDrawerState(false);
+      window.history.replaceState(window.history.state, "", cleanUrl);
+    }
+    pushedHistoryRef.current = false;
+    animateOut();
+  }, [animateOut]);
+
+  // Sync drawer open state with URL query params & browser Back/Forward buttons
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    if (isDrawerParamActive(window.location.search)) {
+      pushedHistoryRef.current = false;
+      animateIn();
+    }
+
+    const handlePopState = () => {
+      if (isDrawerParamActive(window.location.search)) {
+        animateIn();
+      } else {
+        pushedHistoryRef.current = false;
+        animateOut();
+      }
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, [animateIn, animateOut]);
+
+  // Escape closes the gallery drawer when inner zoom lightbox is not active
+  useEffect(() => {
+    if (!isMounted || lightboxOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        closeDrawer();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isMounted, lightboxOpen, closeDrawer]);
+
+  // Lock background page scroll while fullscreen gallery drawer is mounted
+  useEffect(() => {
+    if (!isMounted) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isMounted]);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
   return (
-    <Drawer>
-      <DrawerTrigger asChild>{content}</DrawerTrigger>
-      <DrawerContent className="data-[vaul-drawer-direction=bottom]:max-h-[95vh] rounded-4xl ">
-        <DrawerHeader>
-          <DrawerTitle>Image Gallery</DrawerTitle> {/* ← Add this */}
-          {/* Optional: */}
-          <DrawerDescription>View all photos of the property</DrawerDescription>
-        </DrawerHeader>
-        <div className="mx-auto w-full  overflow-y-scroll flex flex-col gap-1 md:gap-2 p-2">
-          <InnerGallery sections={sections} />
-          {/* <InnerGallery sections={sections} /> */}
-        </div>
-        <div className="h-30 w-full"></div>
-      </DrawerContent>
-    </Drawer>
+    <>
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={openDrawer}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openDrawer();
+          }
+        }}
+        className="w-full text-left focus:outline-none"
+      >
+        {content}
+      </div>
+
+      {isMounted &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Property Image Gallery"
+            className={cn(
+              "fixed inset-0 z-[80] flex flex-col bg-background transition-opacity duration-300 ease-out",
+              isVisible ? "opacity-100" : "opacity-0 pointer-events-none",
+            )}
+          >
+            {/* Fullscreen Sticky Header with Top-Right Cross Button */}
+            <header className="shrink-0 sticky top-0 z-20 flex items-center justify-between px-4 sm:px-8 py-3.5 border-b border-border bg-background/95 backdrop-blur-md">
+              <div>
+                <h2 className="text-base sm:text-lg font-bold text-foreground">
+                  Image Gallery
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  View all {totalImagesCount} photos of the property
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={closeDrawer}
+                aria-label="Close gallery"
+                title="Close gallery"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground hover:bg-muted active:scale-95 transition-all cursor-pointer shadow-sm"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </header>
+
+            {/* Full-viewport Scrollable Photo Grid */}
+            <div className="flex-1 overflow-y-auto px-3 sm:px-8 py-5">
+              <div className="mx-auto w-full max-w-6xl">
+                <InnerGallery
+                  sections={sections}
+                  onLightboxChange={setLightboxOpen}
+                />
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
+    </>
   );
 }
 
-import { useState, useEffect, useCallback, useRef } from "react";
-import {
-  X,
-  ChevronLeft,
-  ChevronRight,
-  ZoomIn,
-  ZoomOut,
-  RotateCcw,
-} from "lucide-react";
-
-const InnerGallery = ({ sections }: { sections: GallerySection[] }) => {
+const InnerGallery = ({
+  sections,
+  onLightboxChange,
+}: {
+  sections: GallerySection[];
+  onLightboxChange?: (open: boolean) => void;
+}) => {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -196,6 +385,10 @@ const InnerGallery = ({ sections }: { sections: GallerySection[] }) => {
   const imgContainerRef = useRef<HTMLDivElement>(null);
 
   const allImages = sections.flatMap((section) => section.images);
+
+  useEffect(() => {
+    onLightboxChange?.(selectedIndex !== null);
+  }, [selectedIndex, onLightboxChange]);
 
   const resetZoom = useCallback(() => {
     setZoom(1);
@@ -300,6 +493,7 @@ const InnerGallery = ({ sections }: { sections: GallerySection[] }) => {
       if (e.key === "ArrowRight") showNext();
       if (e.key === "ArrowLeft") showPrev();
       if (e.key === "Escape") {
+        e.stopPropagation();
         if (zoom > 1) {
           resetZoom();
         } else {
@@ -320,26 +514,16 @@ const InnerGallery = ({ sections }: { sections: GallerySection[] }) => {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [selectedIndex, showNext, showPrev, zoom, resetZoom]);
 
-  // Prevent body scroll when fullscreen overlay is open
-  useEffect(() => {
-    if (selectedIndex !== null) {
-      document.body.style.overflow = "hidden";
-      return () => {
-        document.body.style.overflow = "";
-      };
-    }
-  }, [selectedIndex]);
-
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-2 w-full">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5 md:gap-2.5 w-full">
         {sections.map((section, sectionIndex) => (
           <div
             key={sectionIndex}
             className={cn(
               "w-full h-full",
               section.type === "grid"
-                ? "grid grid-cols-2 gap-1 md:gap-2"
+                ? "grid grid-cols-2 gap-1.5 md:gap-2.5"
                 : "block",
             )}
           >

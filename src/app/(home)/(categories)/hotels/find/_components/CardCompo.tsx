@@ -6,7 +6,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import React, { useState, useCallback } from "react";
 import { StarRating } from "@/app/(home)/(categories)/_componentsRoot_categories/star-rating";
-import { useRouter } from "next/navigation";
 import { LikeIcon } from "@/services/dailyfunctions";
 import {
   MapPin,
@@ -158,7 +157,13 @@ type HotelCardProps = {
 };
 import NProgress from "nprogress";
 import { ImagePreview } from "@/app/(personal)/profile/_components/image-preview";
-import { RouterPush } from "@/components/RouterPush";
+
+const openHotelInNewTab = (hotelId: string) => {
+  if (typeof window !== "undefined") {
+    window.open(`/hotels/${hotelId}`, "_blank", "noopener,noreferrer");
+  }
+};
+
 export const HotelCard = ({
   hotelId,
   left,
@@ -180,7 +185,6 @@ export const HotelCard = ({
   nights = 1,
   adults = 1,
 }: HotelCardProps) => {
-  const navigate = useRouter();
   const isMobile = useIsMobile();
   const [imgIdx, setImgIdx] = useState(0);
   const [overlayOpen, setOverlayOpen] = useState(false);
@@ -252,8 +256,8 @@ export const HotelCard = ({
     // --- Optimized Compact Mobile View ---
     return (
       <Card
-        className="group overflow-hidden rounded-3xl border-none bg-white dark:bg-zinc-900 w-full shadow-[0_4px_24px_rgba(0,0,0,0.05)] hover:shadow-[0_12px_36px_rgba(0,0,0,0.09)] transition-all duration-300 pt-0"
-        onClick={() => RouterPush(navigate, `/hotels/${hotelId}`)}
+        className="group overflow-hidden rounded-3xl border-none bg-white dark:bg-zinc-900 w-full shadow-[0_4px_24px_rgba(0,0,0,0.05)] hover:shadow-[0_12px_36px_rgba(0,0,0,0.09)] transition-all duration-300 pt-0 cursor-pointer"
+        onClick={() => openHotelInNewTab(hotelId)}
       >
         <div className="relative w-full h-[180px] group/slider">
           <img
@@ -321,7 +325,10 @@ export const HotelCard = ({
             <div className="flex justify-between items-start gap-1">
               <h3
                 className="text-base font-bold leading-tight cursor-pointer line-clamp-1"
-                onClick={() => RouterPush(navigate, `/hotels/${hotelId}`)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openHotelInNewTab(hotelId);
+                }}
               >
                 {title}
               </h3>
@@ -436,9 +443,9 @@ export const HotelCard = ({
   // --- Laptop/Desktop View (Flexible List or Grid) ---
   return (
     <Card
-      onClick={() => RouterPush(navigate, `/hotels/${hotelId}`)}
+      onClick={() => openHotelInNewTab(hotelId)}
       className={cn(
-        "group overflow-hidden rounded-3xl border-none bg-white dark:bg-zinc-900 shadow-[0_4px_24px_rgba(0,0,0,0.05)] hover:shadow-[0_12px_36px_rgba(0,0,0,0.09)] transition-all duration-300",
+        "group overflow-hidden rounded-3xl border-none bg-white dark:bg-zinc-900 shadow-[0_4px_24px_rgba(0,0,0,0.05)] hover:shadow-[0_12px_36px_rgba(0,0,0,0.09)] transition-all duration-300 cursor-pointer",
         isHorizontal
           ? "flex flex-row w-full min-h-[260px]"
           : "flex flex-col w-full",
@@ -512,8 +519,9 @@ export const HotelCard = ({
             <div className="flex items-center gap-2">
               <h3
                 className="text-xl font-bold leading-tight cursor-pointer hover:text-primary transition-colors line-clamp-1"
-                onClick={() => {
-                  RouterPush(navigate, `/hotels/${hotelId}`);
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openHotelInNewTab(hotelId);
                 }}
               >
                 {title}
