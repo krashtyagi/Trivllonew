@@ -428,6 +428,8 @@ const HotelMarker = ({
           {targetHref && (
             <Link
               href={targetHref}
+              target="_blank"
+              rel="noopener noreferrer"
               onMouseEnter={handlePrefetch}
               onPointerDown={handlePrefetch}
               onClick={handlePrefetch}

@@ -11,10 +11,14 @@ import { MapPin, Navigation, Building2, ZoomIn, Clock, Percent, Compass, Chevron
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Tour } from "@/context/TourContextProvider";
 import { ImagePreview } from "@/app/(personal)/profile/_components/image-preview";
-import { RouterPush } from "@/components/RouterPush";
 import { StarRating } from "@/app/(home)/(categories)/_componentsRoot_categories/star-rating";
-import { useRouter } from "next/navigation";
 import { LikeIcon } from "@/services/dailyfunctions";
+
+const openUrlInNewTab = (url: string) => {
+  if (typeof window !== "undefined") {
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+};
 
 function ImageOverlay({ slides, initialIndex, onClose }: { slides: { url: string }[]; initialIndex: number; onClose: () => void }) {
   const [idx, setIdx] = useState(initialIndex);
@@ -71,7 +75,6 @@ const ratingLabel = (r: number) =>
 // ─── ToursCard ───────────────────────────────────────────────────────────────────
 
 export const ToursCard = ({ tour, wrap, favourite }: ToursCardProps) => {
-  const navigate = useRouter();
   const isMobile = useIsMobile();
   const isHorizontal = !isMobile && !wrap;
 
@@ -142,7 +145,10 @@ export const ToursCard = ({ tour, wrap, favourite }: ToursCardProps) => {
   // ── Mobile ──────────────────────────────────────────────────────────────────
   if (isMobile) {
     return (
-      <Card className="group overflow-hidden rounded-xl border bg-card w-full shadow-md pt-0" onClick={() => RouterPush(navigate, `/tours/services/${serviceId}`)}>
+      <Card
+        className="group overflow-hidden rounded-xl border bg-card w-full shadow-md pt-0 cursor-pointer"
+        onClick={() => openUrlInNewTab(`/tours/services/${serviceId}`)}
+      >
         <div className="relative w-full h-[180px] group/slider">
           <img
             src={slides[imgIdx]?.url || "/tours/tour.png"}
@@ -202,14 +208,23 @@ export const ToursCard = ({ tour, wrap, favourite }: ToursCardProps) => {
           {/* Title */}
           <h3
             className="text-base font-bold leading-tight cursor-pointer line-clamp-2"
-            onClick={() => RouterPush(navigate, `/tours/services/${serviceId}`)}
+            onClick={(e) => {
+              e.stopPropagation();
+              openUrlInNewTab(`/tours/services/${serviceId}`);
+            }}
           >
             {title}
           </h3>
 
           {/* Company & Location */}
           <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
-            <div className="flex items-center gap-1 cursor-pointer" onClick={(e) => { e.stopPropagation(); RouterPush(navigate, `/tours/${company.companyId}`) }}>
+            <div
+              className="flex items-center gap-1 cursor-pointer"
+              onClick={(e) => {
+                e.stopPropagation();
+                openUrlInNewTab(`/tours/${company.companyId}`);
+              }}
+            >
               <Building2 className="h-3.5 w-3.5 text-primary" />
               <span className="font-medium line-clamp-1">{company?.name}</span>
             </div>
@@ -282,7 +297,7 @@ export const ToursCard = ({ tour, wrap, favourite }: ToursCardProps) => {
   // ── Desktop ─────────────────────────────────────────────────────────────────
   return (
     <Card
-      onClick={() => RouterPush(navigate, `/tours/services/${serviceId}`)}
+      onClick={() => openUrlInNewTab(`/tours/services/${serviceId}`)}
       className={cn(
         "group overflow-hidden rounded-2xl border bg-card transition-all duration-300 hover:shadow-lg cursor-pointer",
         isHorizontal
@@ -361,7 +376,10 @@ export const ToursCard = ({ tour, wrap, favourite }: ToursCardProps) => {
                 "font-bold leading-snug cursor-pointer hover:text-primary transition-colors line-clamp-2",
                 isHorizontal ? "text-xl" : "text-lg"
               )}
-              onClick={() => RouterPush(navigate, `/tours/services/${serviceId}`)}
+              onClick={(e) => {
+                e.stopPropagation();
+                openUrlInNewTab(`/tours/services/${serviceId}`);
+              }}
             >
               {title}
             </h3>
@@ -372,7 +390,7 @@ export const ToursCard = ({ tour, wrap, favourite }: ToursCardProps) => {
                 className="flex items-center gap-1.5 cursor-pointer"
                 onClick={(e) => {
                   e.stopPropagation();
-                  RouterPush(navigate, `/tours/${company?.companyId}`);
+                  openUrlInNewTab(`/tours/${company?.companyId}`);
                 }}
               >
                 <Building2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-primary shrink-0" />

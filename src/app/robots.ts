@@ -19,7 +19,16 @@ export default function robots(): MetadataRoute.Robots {
         disallow: PRIVATE_DISALLOW_PATHS,
       },
       {
-        userAgent: "Googlebot",
+        userAgent: [
+          'Googlebot',
+          'Googlebot-Image',
+          'Google-Extended',
+          'GPTBot',
+          'PerplexityBot',
+          'ClaudeBot',
+          'Applebot',
+          'bingbot',
+        ],
         allow: "/",
         disallow: PRIVATE_DISALLOW_PATHS,
       },
