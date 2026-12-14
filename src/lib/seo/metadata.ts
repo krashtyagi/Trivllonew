@@ -19,6 +19,7 @@ export interface BuildMetadataInput {
   keywords?: string[];
   noIndex?: boolean;
   noFollow?: boolean;
+  noImagePreview?: boolean;
   images?: Array<{
     url: string;
     width?: number;
@@ -39,14 +40,29 @@ function resolveTitleString(title: NonNullable<Metadata["title"]>): string {
   return SITE_NAME;
 }
 
-function resolveRobots(noIndex?: boolean, noFollow?: boolean): Metadata["robots"] {
+function resolveRobots(
+  noIndex?: boolean,
+  noFollow?: boolean,
+  noImagePreview?: boolean
+): Metadata["robots"] {
+  const imagePreview = noImagePreview ? "none" : "large";
+
   if (noIndex && noFollow) return ROBOTS_NOINDEX_NOFOLLOW;
   if (noIndex) return ROBOTS_NOINDEX_FOLLOW;
   if (noFollow) {
     return {
       index: true,
       follow: false,
-      googleBot: { index: true, follow: false },
+      "max-image-preview": imagePreview,
+      googleBot: { index: true, follow: false, "max-image-preview": imagePreview },
+    };
+  }
+  if (noImagePreview) {
+    return {
+      index: true,
+      follow: true,
+      "max-image-preview": "none",
+      googleBot: { index: true, follow: true, "max-image-preview": "none" },
     };
   }
   return ROBOTS_INDEX_FOLLOW;
@@ -65,32 +81,45 @@ export function buildMetadata(pageKeyOrInput: PageSeoKey | BuildMetadataInput): 
   const canonicalPath = buildCanonicalPath(config.canonical);
   const canonicalUrl = buildCanonicalUrl(canonicalPath);
   const titleString = resolveTitleString(config.title);
-  const resolvedTitle: Metadata["title"] =
+
+  const hasBrandSuffix =
     typeof config.title === "string" &&
-    (config.title.endsWith(`| ${SITE_NAME}`) || config.title.startsWith(`${SITE_NAME} `))
-      ? { absolute: config.title }
-      : config.title;
+    (config.title.includes(SITE_NAME) ||
+      config.title.toLowerCase().includes(`${SITE_NAME.toLowerCase()}.com`));
+
+  const resolvedTitle: Metadata["title"] = hasBrandSuffix
+    ? { absolute: config.title as string }
+    : config.title;
+
   const ogTitle = config.ogTitle || titleString;
   const ogDescription = config.ogDescription || config.description;
   const twitterTitle = config.twitterTitle || ogTitle;
   const twitterDescription = config.twitterDescription || ogDescription;
 
+  const customImages = (config.images ?? [])
+    .map((img) => {
+      const resolvedUrl = resolveSeoImageUrl(img.url, "");
+      if (!resolvedUrl) return null;
+      return {
+        url: resolvedUrl,
+        width: img.width ?? 1200,
+        height: img.height ?? 630,
+        alt: img.alt || `${titleString} — ${SITE_NAME}`,
+      };
+    })
+    .filter((img): img is NonNullable<typeof img> => img !== null);
+
   const images =
-    config.images && config.images.length > 0
-      ? config.images.map((img) => ({
-          url: resolveSeoImageUrl(img.url, OG_IMAGE),
-          width: img.width ?? 1200,
-          height: img.height ?? 630,
-          alt: img.alt || `${titleString} — ${SITE_NAME}`,
-        }))
+    customImages.length > 0
+      ? customImages
       : [
-          {
-            url: resolveSeoImageUrl(OG_IMAGE),
-            width: 1200,
-            height: 630,
-            alt: `${SITE_NAME} — Book Verified Hotels & Tours Across India`,
-          },
-        ];
+        {
+          url: resolveSeoImageUrl(OG_IMAGE),
+          width: 1200,
+          height: 630,
+          alt: `${SITE_NAME} — Book Verified Hotels & Tours Across India`,
+        },
+      ];
 
   return {
     title: resolvedTitle,
@@ -99,7 +128,7 @@ export function buildMetadata(pageKeyOrInput: PageSeoKey | BuildMetadataInput): 
     alternates: {
       canonical: canonicalPath,
     },
-    robots: resolveRobots(config.noIndex, config.noFollow),
+    robots: resolveRobots(config.noIndex, config.noFollow, config.noImagePreview),
     openGraph: {
       type: config.ogType ?? "website",
       locale: LOCALE,
