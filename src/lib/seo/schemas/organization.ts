@@ -45,8 +45,8 @@ export function generateWebSiteJsonLd(): Record<string, unknown> {
     "@type": "WebSite",
     "@id": `${SITE_URL}/#website`,
     name: SITE_NAME,
-    alternateName: "trivllo",
-    url: SITE_URL,
+    alternateName: ["Trivllo Travel", "trivllo", "trivllo.com"],
+    url: `${SITE_URL}/`,
     publisher: {
       "@id": `${SITE_URL}/#organization`,
     },
