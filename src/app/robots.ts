@@ -8,6 +8,7 @@ const PRIVATE_DISALLOW_PATHS = [
   "/book/",
   "/booknow/",
   "/login/",
+  "/og-main-preview.png", // Add exact path from /public (e.g., "/images/og-main-preview.png" if inside a subfolder)
 ];
 
 export default function robots(): MetadataRoute.Robots {
@@ -20,14 +21,14 @@ export default function robots(): MetadataRoute.Robots {
       },
       {
         userAgent: [
-          'Googlebot',
-          'Googlebot-Image',
-          'Google-Extended',
-          'GPTBot',
-          'PerplexityBot',
-          'ClaudeBot',
-          'Applebot',
-          'bingbot',
+          "Googlebot",
+          "Googlebot-Image",
+          "Google-Extended",
+          "GPTBot",
+          "PerplexityBot",
+          "ClaudeBot",
+          "Applebot",
+          "bingbot",
         ],
         allow: "/",
         disallow: PRIVATE_DISALLOW_PATHS,
