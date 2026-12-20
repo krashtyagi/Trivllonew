@@ -140,6 +140,8 @@ export function buildMetadata(pageKeyOrInput: PageSeoKey | BuildMetadataInput): 
     },
     twitter: {
       card: "summary_large_image",
+      site: "@trivllo",
+      creator: "@trivllo",
       title: twitterTitle,
       description: twitterDescription,
       images: images.map((img) => img.url),

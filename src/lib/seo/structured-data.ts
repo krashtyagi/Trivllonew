@@ -172,6 +172,7 @@ export function generateBlogPostingJsonLd(post: {
   publishedAt: string;
   updatedAt?: string;
   author: { name: string };
+  category?: string;
   tags?: string[];
 }): Record<string, unknown> {
   return {
@@ -180,9 +181,11 @@ export function generateBlogPostingJsonLd(post: {
     "@id": `${SITE_URL}/blog/${post.slug}#article`,
     headline: post.title,
     description: post.excerpt,
+    url: `${SITE_URL}/blog/${post.slug}`,
     image: [resolveSeoImageUrl(post.coverImage)],
     datePublished: post.publishedAt,
     dateModified: post.updatedAt || post.publishedAt,
+    ...(post.category ? { articleSection: post.category } : {}),
     author: {
       "@type": "Person",
       name: post.author.name,
@@ -194,6 +197,8 @@ export function generateBlogPostingJsonLd(post: {
       logo: {
         "@type": "ImageObject",
         url: `${SITE_URL}${LOGO_URL}`,
+        width: 512,
+        height: 512,
       },
     },
     mainEntityOfPage: {
@@ -212,15 +217,67 @@ export function generateBlogCollectionJsonLd(
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: `Travel Blog & Guides — ${SITE_NAME}`,
+    description: `Destination travel guides, accommodation planning tips, and itinerary advice for exploring India on ${SITE_NAME} (trivllo.com).`,
     url: `${SITE_URL}/blog`,
+    inLanguage: "en-IN",
+    isPartOf: {
+      "@id": `${SITE_URL}/#website`,
+    },
     mainEntity: {
       "@type": "ItemList",
+      numberOfItems: posts.length,
       itemListElement: posts.map((post, idx) => ({
         "@type": "ListItem",
         position: idx + 1,
         url: `${SITE_URL}/blog/${post.slug}`,
         name: post.title,
       })),
+    },
+  };
+}
+
+export function generateAboutPageJsonLd(): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    "@id": `${SITE_URL}/about-us#about`,
+    name: `About ${SITE_NAME} (${SITE_NAME.toLowerCase()}.com)`,
+    description: `Learn about ${SITE_NAME} (trivllo), our mission, verified listings, transparent pricing, and contact information.`,
+    url: `${SITE_URL}/about-us`,
+    inLanguage: "en-IN",
+    isPartOf: {
+      "@id": `${SITE_URL}/#website`,
+    },
+    mainEntity: {
+      "@id": `${SITE_URL}/#organization`,
+    },
+  };
+}
+
+export function generateSpeakableWebPageJsonLd(input: {
+  name: string;
+  description: string;
+  url: string;
+  cssSelectors: string[];
+}): Record<string, unknown> {
+  const canonicalUrl = buildCanonicalUrl(input.url);
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${canonicalUrl}#webpage`,
+    name: input.name,
+    description: input.description,
+    url: canonicalUrl,
+    inLanguage: "en-IN",
+    isPartOf: {
+      "@id": `${SITE_URL}/#website`,
+    },
+    about: {
+      "@id": `${SITE_URL}/#organization`,
+    },
+    speakable: {
+      "@type": "SpeakableSpecification",
+      cssSelector: input.cssSelectors,
     },
   };
 }

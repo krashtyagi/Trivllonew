@@ -48,9 +48,15 @@ export async function generateMetadata({
 
   const city = (hotel.city || "").trim() || "India";
   const nameHasCity = hotel.name.toLowerCase().includes(city.toLowerCase());
-  const seoTitle = nameHasCity
-    ? `${hotel.name} | Photos, Amenities & Booking | ${SITE_NAME}`
-    : `${hotel.name} in ${city} | Photos, Amenities & Booking | ${SITE_NAME}`;
+  const longTitle = nameHasCity
+    ? `${hotel.name} | Rooms & Booking | ${SITE_NAME}`
+    : `${hotel.name}, ${city} | Rooms & Booking | ${SITE_NAME}`;
+  const seoTitle =
+    longTitle.length <= 65
+      ? longTitle
+      : nameHasCity
+        ? `${hotel.name} | ${SITE_NAME}`
+        : `${hotel.name}, ${city} | ${SITE_NAME}`;
 
   const addressSummary = formatAddress(hotel.address);
   const locationPhrase = addressSummary && addressSummary !== city

@@ -22,6 +22,7 @@ import {
   DEFAULT_KEYWORDS,
   generateBlogPostingJsonLd,
   generateBreadcrumbJsonLd,
+  resolveSeoImageUrl,
 } from "@/lib/seo.config";
 import JsonLd from "@/components/seo/JsonLd";
 import {
@@ -59,16 +60,18 @@ export async function generateMetadata({
 
   if (!post) {
     return {
-      title: `Article Not Found | ${SITE_NAME}`,
+      title: { absolute: `Article Not Found | ${SITE_NAME}` },
       description: "The requested travel article could not be found.",
+      robots: { index: false, follow: true },
     };
   }
 
   const pageTitle = `${post.title} | ${SITE_NAME} Blog`;
   const canonicalUrl = `${SITE_URL}/blog/${post.slug}`;
+  const coverImageUrl = resolveSeoImageUrl(post.coverImage);
 
   return {
-    title: pageTitle,
+    title: { absolute: pageTitle },
     description: post.excerpt,
     keywords: [
       ...DEFAULT_KEYWORDS,
@@ -113,7 +116,7 @@ export async function generateMetadata({
       tags: post.tags,
       images: [
         {
-          url: post.coverImage,
+          url: coverImageUrl,
           width: 1200,
           height: 630,
           alt: post.title,
@@ -122,9 +125,11 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
+      site: "@trivllo",
+      creator: "@trivllo",
       title: pageTitle,
       description: post.excerpt,
-      images: [post.coverImage],
+      images: [coverImageUrl],
     },
   };
 }
@@ -149,7 +154,12 @@ export default async function BlogPostPage({ params }: PageProps) {
           { name: post.title, url: `/blog/${post.slug}` },
         ])}
       />
-      <JsonLd data={generateBlogPostingJsonLd(post)} />
+      <JsonLd
+        data={generateBlogPostingJsonLd({
+          ...post,
+          category: post.category,
+        })}
+      />
 
       <article className="min-h-screen pb-16 sm:pb-24">
         {/* ── Article Header ── */}

@@ -3,6 +3,7 @@ import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
 import {
   getTours,
   getTourCompanies,
+  getTourSections,
   getRankedTourCompanies,
 } from "./tours.service";
 import { Filters } from "@/context/NuqsContentProvider";
@@ -12,6 +13,21 @@ export const useGetTourCompanies = (params?: { city?: string; page?: number; lim
   return useQuery({
     queryKey: ["getTourCompanies", params],
     queryFn: () => getTourCompanies(params),
+    staleTime: 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+  });
+};
+
+export const TOUR_SECTIONS_PAGE_SIZE = 4;
+
+export const useInfiniteTourSections = (limit = TOUR_SECTIONS_PAGE_SIZE) => {
+  return useInfiniteQuery({
+    queryKey: ["tour_sections_feed", limit],
+    queryFn: ({ pageParam = 1 }) => getTourSections(pageParam as number, limit),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage: any) =>
+      lastPage?.hasMore ? lastPage.nextPage ?? lastPage.page + 1 : undefined,
     staleTime: 60 * 1000,
     refetchOnWindowFocus: false,
     refetchOnMount: false,

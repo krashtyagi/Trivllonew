@@ -62,6 +62,12 @@ export const metadata: Metadata = {
 
   creator: SITE_NAME,
   publisher: SITE_NAME,
+  category: "travel",
+  appleWebApp: {
+    capable: true,
+    title: SITE_NAME,
+    statusBarStyle: "default",
+  },
 
   robots: ROBOTS_INDEX_FOLLOW,
   verification: {
@@ -72,9 +78,15 @@ export const metadata: Metadata = {
   },
 
   icons: {
-    icon: "/trivllo-logo.svg",
-    shortcut: "/trivllo-logo.svg",
-    apple: "/trivllo-logo.svg",
+    icon: [
+      { url: "/icons/icon-96.png", sizes: "96x96", type: "image/png" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/trivllo-logo.svg", type: "image/svg+xml" },
+    ],
+    shortcut: "/icons/icon-96.png",
+    apple: [
+      { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
   },
 
   openGraph: {
@@ -82,23 +94,25 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: `${SITE_NAME} — Book Verified Hotels & Tours in India`,
-    description: `${SITE_NAME} is India's travel platform for booking verified hotels, resorts, homestays, and curated tour packages.`,
+    title: `${SITE_NAME} — Book Verified Hotels & Guided Tours in India`,
+    description: `${SITE_NAME} (trivllo.com) is India's travel platform for booking verified hotels, resorts, homestays, and curated tour packages.`,
     images: [
       {
         url: OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: `${SITE_NAME} — Book Verified Hotels & Tours in India`,
+        alt: `${SITE_NAME} — Book Verified Hotels & Guided Tours in India`,
       },
     ],
   },
 
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} — Book Verified Hotels & Tours in India`,
+    site: "@trivllo",
+    creator: "@trivllo",
+    title: `${SITE_NAME} — Book Verified Hotels & Guided Tours in India`,
     description:
-      "Discover and book verified hotels, resorts, homestays, and curated tour packages across India.",
+      "Discover and book verified hotels, resorts, homestays, and curated tour packages across India on Trivllo (trivllo.com).",
     images: [OG_IMAGE],
   },
 };
@@ -115,7 +129,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en-IN" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${outfit.variable} ${dancingScript.variable} antialiased `}
       >

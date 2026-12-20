@@ -7,12 +7,19 @@ import {
 import HotelsClientPage from "./hotels-client";
 import JsonLd from "@/components/seo/JsonLd";
 import DestinationDirectoryLinks from "@/components/seo/DestinationDirectoryLinks";
+import TrivlloBrandFaq, { HOTELS_FAQS } from "@/components/seo/TrivlloBrandFaq";
 import {
   buildMetadata,
   generateBreadcrumbJsonLd,
   generateCollectionPageJsonLd,
+  generateFAQJsonLd,
 } from "@/lib/seo";
 import { getHomeHotelsServer } from "@/lib/server/hotels";
+import {
+  getHotelSectionsServer,
+  getRankedHotelsServer,
+  HOTEL_SECTIONS_PAGE_SIZE,
+} from "@/lib/server/home-discovery";
 import { getAllActiveDestinationSummaries } from "@/lib/server/destinations";
 
 export {
@@ -34,6 +41,18 @@ export default async function Page() {
       queryFn: getHomeHotelsServer,
     }),
     getAllActiveDestinationSummaries(),
+    queryClient.prefetchInfiniteQuery({
+      queryKey: ["hotel_sections_feed", HOTEL_SECTIONS_PAGE_SIZE],
+      queryFn: ({ pageParam = 1 }) =>
+        getHotelSectionsServer(pageParam as number, HOTEL_SECTIONS_PAGE_SIZE),
+      initialPageParam: 1,
+    }),
+    queryClient.prefetchInfiniteQuery({
+      queryKey: ["ranked_hotels", "A"],
+      queryFn: ({ pageParam = 1 }) =>
+        getRankedHotelsServer("A", pageParam as number, 10),
+      initialPageParam: 1,
+    }),
   ]);
 
   const collectionItems = (homeHotels?.data || []).slice(0, 20).map((hotel) => ({
@@ -50,6 +69,7 @@ export default async function Page() {
           { name: "Hotels", url: "/hotels" },
         ])}
       />
+      <JsonLd data={generateFAQJsonLd(HOTELS_FAQS)} />
       {collectionItems.length > 0 && (
         <JsonLd
           data={generateCollectionPageJsonLd({
@@ -65,6 +85,7 @@ export default async function Page() {
       <HydrationBoundary state={dehydrate(queryClient)}>
         <HotelsClientPage type="hotels" />
         <DestinationDirectoryLinks destinations={destinations} focus="hotels" />
+        <TrivlloBrandFaq variant="hotels" />
       </HydrationBoundary>
     </>
   );

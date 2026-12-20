@@ -19,6 +19,7 @@ import {
   DEFAULT_KEYWORDS,
   generateBreadcrumbJsonLd,
   generateCollectionPageJsonLd,
+  generateFAQJsonLd,
   SITE_NAME,
 } from "@/lib/seo";
 import { getDestinationPageData } from "@/lib/server/destinations";
@@ -41,7 +42,11 @@ export async function generateMetadata({
   }
 
   const locationSuffix = data.state ? `, ${data.state}` : "";
-  const title = `Hotels & Tours in ${data.name}${locationSuffix} | Travel Guide & Booking | ${SITE_NAME}`;
+  const fullTitle = `Hotels & Tours in ${data.name}${locationSuffix} | ${SITE_NAME}`;
+  const title =
+    fullTitle.length <= 65
+      ? fullTitle
+      : `Hotels & Tours in ${data.name} | ${SITE_NAME}`;
   const description = data.guide?.summary
     ? `${data.guide.summary} Discover verified hotels, travel highlights, and tour operators in ${data.name} on ${SITE_NAME}.`
     : `Explore verified hotels, stays, and local tour operators in ${data.name}${locationSuffix}. Compare locations, amenities, and booking availability on ${SITE_NAME}.`;
@@ -110,6 +115,27 @@ export default async function DestinationCityPage({ params }: PageProps) {
     new Set(hotels.flatMap((h) => h.amenities || []).filter(Boolean)),
   ).slice(0, 8);
 
+  const destinationFaqs = guide
+    ? [
+        {
+          question: `What is the best time to visit ${name}?`,
+          answer: guide.bestTimeToVisit,
+        },
+        {
+          question: `Which are the best areas to stay in ${name}?`,
+          answer: `Popular areas to stay in ${name} include ${guide.popularAreas.join(", ")}.`,
+        },
+        {
+          question: `How can I reach ${name}?`,
+          answer: guide.gettingThere,
+        },
+        {
+          question: `Can I book verified hotels and tours in ${name} on ${SITE_NAME}?`,
+          answer: `Yes. ${SITE_NAME} (trivllo.com) lets you compare verified stays, amenities, and local tour operators in ${name} with transparent rates and instant booking confirmation.`,
+        },
+      ]
+    : [];
+
   return (
     <>
       <JsonLd
@@ -130,6 +156,9 @@ export default async function DestinationCityPage({ params }: PageProps) {
             items: listItems,
           })}
         />
+      )}
+      {destinationFaqs.length > 0 && (
+        <JsonLd data={generateFAQJsonLd(destinationFaqs)} />
       )}
 
       <div className="mx-auto w-full max-w-screen-2xl px-4 sm:px-6 lg:px-10 py-8 space-y-10">
@@ -471,6 +500,36 @@ export default async function DestinationCityPage({ params }: PageProps) {
                   </div>
                 </div>
               )}
+            </div>
+          </section>
+        )}
+
+        {/* Destination FAQs (AEO / Voice Search) */}
+        {destinationFaqs.length > 0 && (
+          <section
+            aria-labelledby="destination-faq-heading"
+            className="border-t border-border/60 pt-6 space-y-3"
+          >
+            <h2
+              id="destination-faq-heading"
+              className="text-base sm:text-lg font-bold text-foreground"
+            >
+              Frequently Asked Questions About {name}
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {destinationFaqs.map((faq) => (
+                <div
+                  key={faq.question}
+                  className="rounded-xl border border-border bg-card p-4 space-y-1.5"
+                >
+                  <h3 className="text-sm font-bold text-foreground">
+                    {faq.question}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                    {faq.answer}
+                  </p>
+                </div>
+              ))}
             </div>
           </section>
         )}

@@ -65,6 +65,36 @@ export const getNewHotels = async () => {
   }
 };
 
+export const getHotelSections = async (page: number = 1, limit: number = 4) => {
+  try {
+    const res = await axiosApi.get("/hotels/home/sections", {
+      params: { page, limit },
+    });
+    return (
+      res.data || {
+        success: true,
+        sections: [],
+        page,
+        limit,
+        totalSections: 0,
+        hasMore: false,
+        nextPage: null,
+      }
+    );
+  } catch (error) {
+    console.error("Error fetching paginated hotel sections:", error);
+    return {
+      success: false,
+      sections: [],
+      page,
+      limit,
+      totalSections: 0,
+      hasMore: false,
+      nextPage: null,
+    };
+  }
+};
+
 export const getNearbyHotels = async (
   lat: number,
   lng: number,

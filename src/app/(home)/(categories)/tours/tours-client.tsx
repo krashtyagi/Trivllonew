@@ -2,7 +2,7 @@
 
 import FilterBox from '@/components/filter-bar/fiter_box'
 import MainFramePage from '@/components/frame-pages/ToursFramePage'
-import { PageSkeleton } from '@/components/loader/skeleton'
+import { HomePageSkeleton } from '@/components/loader/skeleton'
 import { MessageModal } from '@/components/messagemodal'
 import { cn } from '@/lib/utils'
 import { CommonPagesStyles } from '@/styles/commonpages-styles'
@@ -71,7 +71,7 @@ export default function ToursClientPage() {
   return (
     <div className={cn(" w-full")}>
       <ErrorBoundary fallback={<MessageModal title="Error" description="Something went wrong" />}>
-        <Suspense fallback={<PageSkeleton />}>
+        <Suspense fallback={<HomePageSkeleton firstRowVariant="listing" />}>
           <FilterBox city={city} date={date} guests={guests} FilterBoxValues={{
             filterBlocks: [
               {

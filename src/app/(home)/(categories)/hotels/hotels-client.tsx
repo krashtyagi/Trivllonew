@@ -5,7 +5,7 @@ import { Suspense, useEffect } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import HotelFramePage from "@/components/frame-pages/HotelFramePage";
 import type { Categories, CityTrends } from "@/types";
-import { PageSkeleton } from "@/components/loader/skeleton";
+import { HomePageSkeleton } from "@/components/loader/skeleton";
 import { MessageModal } from "@/components/messagemodal";
 import { useIsMobile } from "@/hooks/use-mobile";
 import FilterBox from "@/components/filter-bar/fiter_box";
@@ -54,7 +54,7 @@ export default function HotelsClientPage({ className }: HotelFramePageProps) {
           <MessageModal title="Error" description="Something went wrong" />
         }
       >
-        <Suspense fallback={<PageSkeleton />}>
+        <Suspense fallback={<HomePageSkeleton firstRowVariant="listing" />}>
           <FilterBox
             city={city}
             date={date}

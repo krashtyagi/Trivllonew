@@ -15,6 +15,7 @@ type TabItem = {
 export type CarouselProps = {
   name?: string
   tagline: string
+  subtitle?: string
   city?: string
   tabs?: TabItem[]
   type: "cabs" | "adventures" | "tours" | "bikes" | "hotels"
@@ -22,17 +23,22 @@ export type CarouselProps = {
   isLoading?: boolean
   icon?: React.ReactNode
   galleryCardHide?: boolean;
+  isDestination?: boolean;
+  viewAllHref?: string;
 }
 
 export function PopularDestinationCarousel({
   tagline,
+  subtitle,
   city,
   tabs,
   type,
   items,
   isLoading,
   icon = <MapPin className="h-3 w-3 shrink-0" />,
-  galleryCardHide = false
+  galleryCardHide = false,
+  isDestination = false,
+  viewAllHref,
 }: CarouselProps) {
   const [active, setActive] = useState(tabs?.[0]?.name ?? "")
   const [activeIndex, setActiveIndex] = useState(0)
@@ -58,7 +64,18 @@ export function PopularDestinationCarousel({
 
   if (!tabs) {
     return (
-      <OnlyCarousel type={type} tagline={tagline} city={city} items={items} isLoading={isLoading} icon={icon} galleryCardHide={galleryCardHide} />
+      <OnlyCarousel
+        type={type}
+        tagline={tagline}
+        subtitle={subtitle}
+        city={city}
+        items={items}
+        isLoading={isLoading}
+        icon={icon}
+        galleryCardHide={galleryCardHide}
+        isDestination={isDestination}
+        viewAllHref={viewAllHref}
+      />
     )
   }
 

@@ -28,7 +28,7 @@ import {
   Building2,
   Hotel,
 } from "lucide-react";
-import { motion, AnimatePresence, useInView } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import Image, { StaticImageData } from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -36,7 +36,7 @@ import { RouterPush } from "../RouterPush";
 import { useHotelStore } from "@/store/hotel.store";
 import { useToursStore } from "@/store/tours.store";
 import { cn } from "@/lib/utils";
-import { Skeleton } from "../ui/skeleton";
+import { CarouselRowSkeleton } from "../loader/skeleton";
 import { userAccessToken } from "@/types/auth";
 import { dotoggleLike } from "@/services/hotel/hotel.service";
 import { toast } from "sonner";
@@ -48,6 +48,9 @@ export type Item = {
   _id?: string;
   title: string;
   location?: string;
+  subtitle?: string;
+  badgeLabel?: string;
+  itemType?: "hotel" | "tour" | "destination";
   image: string | StaticImageData;
   images?: string[];
   href: string;
@@ -61,11 +64,14 @@ export type Item = {
 type Props = {
   type: "cabs" | "adventures" | "tours" | "bikes" | "hotels";
   tagline?: string;
+  subtitle?: string;
   city?: string;
   items: Item[];
   isLoading?: boolean;
   icon?: React.ReactNode;
   galleryCardHide?: boolean;
+  isDestination?: boolean;
+  viewAllHref?: string;
 };
 
 const renderAmenityIcon = (amenity: string) => {
@@ -100,16 +106,18 @@ const renderAmenityIcon = (amenity: string) => {
 export const OnlyCarousel = ({
   type,
   tagline,
+  subtitle,
   city,
   items,
   isLoading,
   icon,
   galleryCardHide = false,
+  isDestination = false,
+  viewAllHref,
 }: Props) => {
   const router = useRouter();
   const scrollRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(sectionRef, { once: true, margin: "350px 0px" });
   const [canLeft, setCanLeft] = useState(false);
   const [canRight, setCanRight] = useState(false);
   const { setCity: setHotelCity } = useHotelStore();
@@ -125,6 +133,10 @@ export const OnlyCarousel = ({
   }, []);
 
   const handleSeeAll = () => {
+    if (viewAllHref) {
+      RouterPush(router, viewAllHref);
+      return;
+    }
     const targetCity = city || (tagline ? tagline.split(" ").pop() || "Manali" : "Manali");
     const citySlug = encodeURIComponent(targetCity.trim().toLowerCase());
     if (type === "tours") {
@@ -159,7 +171,15 @@ export const OnlyCarousel = ({
     });
   };
 
-  if (!isLoading && items.length === 0) return null;
+  if (isLoading) {
+    return (
+      <CarouselRowSkeleton
+        variant={isDestination ? "destination" : "listing"}
+      />
+    );
+  }
+
+  if (items.length === 0) return null;
 
   return (
     <div
@@ -176,9 +196,12 @@ export const OnlyCarousel = ({
             </h2>
           </div>
           <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 font-normal hidden sm:block">
-            {type === "tours"
-              ? "Handpicked adventures loved by travelers"
-              : "Handpicked hotels loved by travelers"}
+            {subtitle ||
+              (isDestination
+                ? "Click any destination to explore verified stays"
+                : type === "tours"
+                  ? "Handpicked adventures loved by travelers"
+                  : "Handpicked hotels loved by travelers")}
           </p>
         </div>
 
@@ -208,52 +231,107 @@ export const OnlyCarousel = ({
       {/* Carousel items */}
       <div
         ref={scrollRef}
-        className={cn(
-          "flex gap-3 md:gap-4 overflow-x-auto pb-3 sm:pb-5 snap-x snap-mandatory scrollbar-hide scroll-smooth pt-1 pr-3",
-          isLoading && "pl-1",
-        )}
+        className="flex gap-2.5 sm:gap-3.5 md:gap-4 overflow-x-auto pl-[4px] md:pl-[2px] pr-3 pt-1.5 pb-4 sm:pb-5 snap-x snap-mandatory scroll-pl-[4px] md:scroll-pl-[2px] scrollbar-hide scroll-smooth"
       >
-        {isLoading ? (
-          Array.from({ length: 6 }).map((_, i) => (
-            <div
-              key={i}
-              className="w-[205px] sm:w-[245px] md:w-[265px] flex-none h-[280px] gap-2 flex flex-col rounded-2xl p-2 border border-border/50 bg-card"
-            >
-              <Skeleton className="aspect-[16/11] w-full rounded-xl" />
-              <div className="space-y-2 px-1 flex flex-col mt-2">
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-3 w-1/2" />
-                <Skeleton className="h-4 w-1/3" />
-                <Skeleton className="h-3 w-full" />
-              </div>
-            </div>
-          ))
-        ) : (
-          <>
-            {items.map((item, i) => (
-              <Card
-                key={`${item.title}-${i}`}
-                item={item}
-                type={type}
-                onClick={() => RouterPush(router, item.href)}
-              />
-            ))}
+        {items.map((item, i) =>
+          isDestination || item.itemType === "destination" ? (
+            <DestinationCard key={`${item.id || item.title}-${i}`} item={item} />
+          ) : (
+            <Card
+              key={`${item.id || item.title}-${i}`}
+              item={item}
+              type={item.itemType === "tour" ? "tours" : type}
+              onClick={() => RouterPush(router, item.href)}
+            />
+          ),
+        )}
 
-            {!galleryCardHide && (
-              <MoreStaysCard
-                items={items}
-                tagline={tagline}
-                city={city}
-                type={type}
-                onClick={handleSeeAll}
-              />
-            )}
-          </>
+        {!galleryCardHide && !isDestination && (
+          <MoreStaysCard
+            items={items}
+            tagline={tagline}
+            city={city}
+            type={type}
+            onClick={handleSeeAll}
+          />
         )}
       </div>
     </div>
   );
 };
+
+const OPTIMIZED_IMAGE_HOSTS = new Set([
+  "res.cloudinary.com",
+  "lh3.googleusercontent.com",
+  "images.unsplash.com",
+  "plus.unsplash.com",
+  "example.com",
+  "api.dicebear.com",
+  "encrypted-tbn0.gstatic.com",
+]);
+
+function shouldBypassImageOptimization(src: string): boolean {
+  if (!src || src.startsWith("/")) return false;
+  try {
+    const { hostname } = new URL(src);
+    return !OPTIMIZED_IMAGE_HOSTS.has(hostname);
+  } catch {
+    return true;
+  }
+}
+
+const DestinationCard = React.memo(({ item }: { item: Item }) => {
+  const router = useRouter();
+  const rawSrc =
+    typeof item.image === "string" && item.image.trim()
+      ? item.image.trim()
+      : "/hotels/room1.png";
+  const resolvedSrc = optimizeCloudinaryUrl(rawSrc, IMAGE_PRESETS.carouselCard);
+
+  return (
+    <Link
+      href={item.href || "/hotels"}
+      onMouseEnter={() => {
+        if (item.href) router.prefetch(item.href);
+      }}
+      className="w-[152px] sm:w-[218px] md:w-[242px] flex-none snap-start relative group/dest aspect-[4/5] rounded-2xl overflow-hidden border border-black/[0.08] dark:border-white/[0.1] bg-muted shadow-[0_3px_12px_rgba(15,23,42,0.12),0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:shadow-[0_10px_28px_rgba(15,23,42,0.18)] hover:-translate-y-0.5 transition-all duration-300"
+    >
+      <Image
+        fill
+        sizes="(max-width: 640px) 152px, (max-width: 768px) 218px, 242px"
+        src={resolvedSrc}
+        unoptimized={shouldBypassImageOptimization(resolvedSrc)}
+        alt={`${item.title}${item.location ? `, ${item.location}` : ""} — Hotels & Stays on Trivllo`}
+        loading="lazy"
+        className="h-full w-full object-cover transition-transform duration-500 group-hover/dest:scale-105"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+
+      <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3">
+        <span className="inline-flex items-center gap-1 rounded-full bg-white/92 px-2 py-0.5 text-[9.5px] sm:text-[10px] font-bold text-emerald-950 shadow-sm">
+          <MapPin className="h-2.5 w-2.5 text-emerald-700" />
+          {item.location || "India"}
+        </span>
+      </div>
+
+      <div className="absolute bottom-2.5 left-2.5 right-2.5 sm:bottom-3.5 sm:left-3.5 sm:right-3.5 text-white space-y-0.5 sm:space-y-1">
+        <h3 className="text-sm sm:text-lg md:text-xl font-black tracking-tight leading-tight drop-shadow">
+          {item.title}
+        </h3>
+        {item.subtitle && (
+          <p className="text-[10px] sm:text-[11px] text-white/85 line-clamp-1 font-medium">
+            {item.subtitle}
+          </p>
+        )}
+        <span className="inline-flex items-center gap-1 pt-0.5 text-[10px] sm:text-[11px] font-semibold text-zinc-300 group-hover/dest:translate-x-0.5 transition-transform">
+          Explore stays <ArrowRight className="h-3 w-3" />
+        </span>
+      </div>
+    </Link>
+  );
+});
+
+DestinationCard.displayName = "DestinationCard";
 
 const CarouselButton = ({
   onClick,
@@ -353,6 +431,36 @@ const Card = React.memo(
         };
       });
 
+      // 1b. TanStack infinite-query caches for /, /hotels, and /tours paginated feeds
+      const feedKeys = [
+        ["home_discovery_feed"],
+        ["hotel_sections_feed"],
+        ["tour_sections_feed"],
+      ];
+      const expectedType = type === "tours" ? "tour" : "hotel";
+      for (const prefix of feedKeys) {
+        queryClient.setQueriesData({ queryKey: prefix }, (oldData: any) => {
+          if (!oldData?.pages) return oldData;
+          return {
+            ...oldData,
+            pages: oldData.pages.map((page: any) => ({
+              ...page,
+              sections: (page.sections || []).map((sec: any) => ({
+                ...sec,
+                items: (sec.items || []).map((it: any) => {
+                  const itId = (it._id || it.id)?.toString();
+                  const itType = it.itemType || expectedType;
+                  if (itId === targetId && itType === expectedType) {
+                    return { ...it, isFavorite: isFav };
+                  }
+                  return it;
+                }),
+              })),
+            })),
+          };
+        });
+      }
+
       // 2. TanStack cache for hotel details page
       queryClient.setQueryData(["hotel_details", targetId], (oldData: any) => {
         if (!oldData) return oldData;
@@ -448,18 +556,18 @@ const Card = React.memo(
     }, [targetId, type, item.href, queryClient, router]);
 
     return (
-      <div className="w-[205px] sm:w-[245px] md:w-[265px] flex-none snap-start relative group/card flex flex-col rounded-2xl bg-card border border-border/70 hover:shadow-xl hover:border-emerald-600/40 transition-all duration-300 overflow-hidden">
+      <div className="w-[172px] sm:w-[238px] md:w-[260px] flex-none snap-start relative group/card flex flex-col rounded-2xl bg-card border border-black/[0.08] dark:border-white/[0.1] shadow-[0_3px_12px_rgba(15,23,42,0.10),0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:shadow-[0_10px_28px_rgba(15,23,42,0.16)] hover:border-emerald-600/35 hover:-translate-y-0.5 transition-all duration-300 overflow-hidden">
         {/* Wishlist Heart Button (top-right, kept outside Link for valid HTML) */}
         <button
           type="button"
           onClick={handleLikeClick}
           disabled={loading}
-          className="absolute top-2.5 right-2.5 z-20 p-1.5 rounded-full bg-black/40 hover:bg-black/65 backdrop-blur-md text-white transition-all shadow-md cursor-pointer active:scale-90"
+          className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-20 p-1.5 rounded-full bg-black/45 hover:bg-black/65 backdrop-blur-md text-white transition-all shadow-md cursor-pointer active:scale-90"
           aria-label="Save to wishlist"
         >
           <Heart
             className={cn(
-              "w-4 h-4 transition-colors",
+              "w-3.5 h-3.5 sm:w-4 sm:h-4 transition-colors",
               isLiked
                 ? "fill-red-500 text-red-500 stroke-red-500"
                 : "text-white",
@@ -483,8 +591,8 @@ const Card = React.memo(
           {/* Image container */}
           <div className="relative aspect-[16/11] w-full overflow-hidden bg-muted">
             {/* Rating Badge (top-left) */}
-            <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-[11px] font-bold shadow-md">
-              <Star className="w-3 h-3 fill-emerald-400 text-emerald-400" />
+            <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 z-10 flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-bold shadow-md">
+              <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-emerald-400 text-emerald-400" />
               <span>
                 {typeof item.rating === "number" && item.rating > 0
                   ? item.rating.toFixed(1)
@@ -495,11 +603,23 @@ const Card = React.memo(
               </span>
             </div>
 
+            {/* Category / Promo Badge (bottom-left so top row stays clean on mobile) */}
+            {item.badgeLabel && (
+              <span className="absolute bottom-2 left-2 sm:bottom-2.5 sm:left-2.5 z-10 px-2 py-0.5 rounded-full bg-emerald-700/92 backdrop-blur-xs text-white text-[9.5px] sm:text-[10px] font-bold shadow-sm">
+                {item.badgeLabel}
+              </span>
+            )}
+
             {/* Image */}
             <Image
               width={300}
               height={210}
               src={optimizeCloudinaryUrl(item.image, IMAGE_PRESETS.carouselCard)}
+              unoptimized={
+                typeof item.image === "string"
+                  ? shouldBypassImageOptimization(item.image)
+                  : false
+              }
               alt={item.location ? `${item.title} — ${item.location}` : item.title}
               loading="lazy"
               className="h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-105"
@@ -507,19 +627,19 @@ const Card = React.memo(
           </div>
 
           {/* Details Container */}
-          <div className="p-3.5 flex flex-col gap-1 flex-1 justify-between">
-            <div className="space-y-1">
-              <h3 className="text-sm sm:text-base font-bold line-clamp-1 text-foreground group-hover/card:text-emerald-800 dark:group-hover/card:text-emerald-400 transition-colors">
+          <div className="p-2.5 sm:p-3.5 flex flex-col gap-1 flex-1 justify-between">
+            <div className="space-y-0.5 sm:space-y-1">
+              <h3 className="text-[13px] sm:text-base font-bold line-clamp-1 text-foreground group-hover/card:text-emerald-800 dark:group-hover/card:text-emerald-400 transition-colors">
                 {item.title}
               </h3>
-              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                <MapPin className="h-3 w-3 shrink-0 text-muted-foreground" />
+              <div className="flex items-center gap-1 text-[11px] sm:text-xs text-muted-foreground">
+                <MapPin className="h-2.5 w-2.5 sm:h-3 sm:w-3 shrink-0 text-muted-foreground" />
                 <span className="line-clamp-1">{item.location}</span>
               </div>
               {item.price != null && item.price > 0 && (
-                <p className="text-sm sm:text-base font-bold text-emerald-800 dark:text-emerald-400">
+                <p className="text-[13px] sm:text-base font-bold text-emerald-800 dark:text-emerald-400 pt-0.5">
                   ₹{item.price.toLocaleString("en-IN")}
-                  <span className="text-xs font-normal text-muted-foreground">
+                  <span className="text-[10.5px] sm:text-xs font-normal text-muted-foreground">
                     {" "}
                     {type === "tours" ? "/ person" : "/ night"}
                   </span>
@@ -528,7 +648,7 @@ const Card = React.memo(
             </div>
 
             {/* Amenities Row */}
-            <div className="mt-2 pt-2 border-t border-border/50 flex items-center gap-2.5 text-[10.5px] text-muted-foreground flex-wrap">
+            <div className="mt-1.5 sm:mt-2 pt-1.5 sm:pt-2 border-t border-border/50 flex items-center gap-x-2 gap-y-1 sm:gap-2.5 text-[9.5px] sm:text-[10.5px] text-muted-foreground flex-wrap">
               {(item.amenities && item.amenities.length > 0
                 ? item.amenities
                 : ["Free WiFi", "Free Parking", "Breakfast"]
