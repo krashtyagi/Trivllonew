@@ -11,7 +11,8 @@ import { useIsMobile } from "@/hooks/use-mobile";
 
 import TopRight from "./topRight";
 import { BottomNav, MobileNavWrapper } from "./mobilenav";
-import { PopLogin } from "./PopMessages";
+import { LoginReminderPopup, PopLogin } from "./PopMessages";
+import { AnimatePresence } from "framer-motion";
 import { userAccessToken } from "@/types/auth";
 import { WaveShader } from "../ui/wave-shader";
 import { FlowingRibbons } from "../ui/flowing-ribbons";
@@ -23,6 +24,7 @@ const NavWrapper = ({ children }: { children: React.ReactNode }) => {
   const location = usePathname();
   const isMobile = useIsMobile();
   const [showAdPopup, setShowAdPopup] = useState(false);
+  const [showLoginReminder, setShowLoginReminder] = useState(false);
   const [hasDismissed, setHasDismissed] = useState(false);
 
   const segments = location.split("/").filter(Boolean);
@@ -37,20 +39,36 @@ const NavWrapper = ({ children }: { children: React.ReactNode }) => {
       typeof window !== "undefined"
         ? localStorage.getItem(userAccessToken)
         : null;
+    const isAuthPage =
+      location === "/login" ||
+      location.startsWith("/login/") ||
+      location === "/signup";
 
-    if (token) {
+    if (token || isAuthPage) {
       setShowAdPopup(false);
+      setShowLoginReminder(false);
       return;
     }
 
-    if (!token && !hasDismissed) {
-      const timer = setTimeout(() => {
-        setShowAdPopup(true);
+    if (!token && !hasDismissed && !showAdPopup) {
+      const showTimer = setTimeout(() => {
+        setShowLoginReminder(true);
       }, 5000);
 
-      return () => clearTimeout(timer);
+      return () => clearTimeout(showTimer);
     }
-  }, [location, hasDismissed]);
+  }, [location, hasDismissed, showAdPopup]);
+
+  useEffect(() => {
+    if (!showLoginReminder) return;
+
+    const autoHideTimer = setTimeout(() => {
+      setShowLoginReminder(false);
+      setHasDismissed(true);
+    }, 10000);
+
+    return () => clearTimeout(autoHideTimer);
+  }, [showLoginReminder]);
 
   // useEffect(() => {
 
@@ -127,10 +145,12 @@ const NavWrapper = ({ children }: { children: React.ReactNode }) => {
     <div className="flex flex-col pb-16 md:pb-0">
       <div
         className={cn(
-          "sticky top-0 left-0 z-50 w-full bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-b border-gray-200/80 dark:border-gray-800 shadow-xs",
-          "transition-transform duration-300 ease-in-out",
-          isNavHidden ? "-translate-y-full" : "translate-y-0",
-          isMobile ? "h-14 px-3" : "h-16 px-3 md:px-6",
+          "sticky top-0 left-0 z-50 w-full bg-white/90 dark:bg-zinc-950/90 backdrop-blur-xl",
+          "border-b border-black/[0.06] dark:border-white/[0.08]",
+          "shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_20px_-8px_rgba(15,23,42,0.09)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.45)]",
+          "transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          isNavHidden ? "-translate-y-full shadow-none" : "translate-y-0",
+          isMobile ? "h-14 px-3.5" : "h-16 px-4 md:px-6",
         )}
       >
         <div className="w-full max-w-full mx-auto flex items-center justify-between h-full gap-2 sm:gap-4">
@@ -148,7 +168,7 @@ const NavWrapper = ({ children }: { children: React.ReactNode }) => {
         </div>
       </div>
 
-      <main className={cn("flex-1 bg-card relative")}>
+      <main className={cn("flex-1 bg-card relative overflow-x-clip")}>
         <div className="relative z-10">
           {/* {!shouldShowNavbar && (
             <div className="mb-3 ">
@@ -161,13 +181,30 @@ const NavWrapper = ({ children }: { children: React.ReactNode }) => {
       <div className="w-full border-1 mt-10" />
 
       <Footer />
+      {/* BOTTOM-RIGHT 10s LOGIN REMINDER POPUP */}
+      <AnimatePresence>
+        {showLoginReminder && !showAdPopup && !hasDismissed && (
+          <LoginReminderPopup
+            onOpenLogin={() => {
+              setShowLoginReminder(false);
+              setShowAdPopup(true);
+            }}
+            onDismiss={() => {
+              setShowLoginReminder(false);
+              setHasDismissed(true);
+            }}
+            durationMs={10000}
+          />
+        )}
+      </AnimatePresence>
+
       {/* CUSTOM LOGIN AD POPUP */}
-      {/* {showAdPopup && !hasDismissed && (
+      {showAdPopup && (
         <PopLogin
           setHasDismissed={setHasDismissed}
           setShowAdPopup={setShowAdPopup}
         />
-      )} */}
+      )}
       <MobileNavWrapper
         content={
           <div className="flex h-14 items-center justify-around">

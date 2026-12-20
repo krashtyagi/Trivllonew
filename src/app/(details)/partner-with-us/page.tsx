@@ -21,7 +21,12 @@ import {
   HelpCircle,
   Quote,
 } from "lucide-react";
-import { buildMetadata, generateBreadcrumbJsonLd, SITE_NAME, SITE_URL } from "@/lib/seo.config";
+import {
+  buildMetadata,
+  generateBreadcrumbJsonLd,
+  generateFAQJsonLd,
+  SITE_NAME,
+} from "@/lib/seo.config";
 import JsonLd from "@/components/seo/JsonLd";
 import trivlloData from "@/../trivllo.json";
 
@@ -151,6 +156,11 @@ export default function PartnerWithUsPage() {
           { name: "Home", url: "/" },
           { name: "Partner With Us", url: "/partner-with-us" },
         ])}
+      />
+      <JsonLd
+        data={generateFAQJsonLd(
+          FAQS.map((faq) => ({ question: faq.q, answer: faq.a })),
+        )}
       />
 
       {/* ── Breadcrumb Navigation ── */}
@@ -307,9 +317,9 @@ export default function PartnerWithUsPage() {
                     <Icon className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-foreground">
+                    <h3 className="text-sm font-bold text-foreground">
                       {cat.title}
-                    </h4>
+                    </h3>
                     <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
                       {cat.subtitle}
                     </p>

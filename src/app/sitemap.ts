@@ -123,24 +123,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ]),
   });
 
+  const legalLastUpdated = new Date("2026-06-14");
+
   register("/about-us", {
-    lastModified: now,
-    changeFrequency: "monthly",
-    priority: 0.6,
-  });
-  register("/partner-with-us", {
-    lastModified: now,
+    lastModified: legalLastUpdated,
     changeFrequency: "monthly",
     priority: 0.7,
+  });
+  register("/partner-with-us", {
+    lastModified: legalLastUpdated,
+    changeFrequency: "monthly",
+    priority: 0.75,
     images: normalizeSitemapImages(["/hotels/hotel-room.png", "/tours/tour-image.png"]),
   });
   register("/privacy-policy", {
-    lastModified: now,
+    lastModified: legalLastUpdated,
     changeFrequency: "yearly",
     priority: 0.4,
   });
   register("/terms-of-services", {
-    lastModified: now,
+    lastModified: legalLastUpdated,
     changeFrequency: "yearly",
     priority: 0.4,
   });

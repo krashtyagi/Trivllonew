@@ -50,22 +50,43 @@ export default function PolicyTemplate({ currentSlug }: PolicyTemplateProps) {
 
   const IconComponent = iconMap[currentSlug] || BookOpen;
 
+  const renderTextWithEmails = (text: string) => {
+    const emailRegex = /([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g;
+    const segments = text.split(emailRegex);
+    return segments.map((seg, i) =>
+      i % 2 === 1 ? (
+        <a
+          key={i}
+          href={`mailto:${seg}`}
+          className="font-medium text-primary underline underline-offset-2 hover:opacity-80"
+        >
+          {seg}
+        </a>
+      ) : (
+        <React.Fragment key={i}>{seg}</React.Fragment>
+      ),
+    );
+  };
+
   const renderParagraph = (text: string, pIdx: number) => {
     const parts = text.split(/\s*:\s*/);
 
     if (parts.length > 1 && parts[0].length < 50) {
       const heading = parts[0];
       const rest = parts.slice(1).join(" : ");
-
-      const isListItem = rest.includes(",") || rest.includes(".");
+      const isContactBlock = /get in touch|contact us/i.test(heading);
 
       return (
-        <div key={pIdx} className="mb-6 border-l-2 border-primary/30 pl-4 py-1 hover:border-primary transition duration-300">
-          <h3 className="text-base font-bold text-foreground mb-1.5 flex items-center gap-2">
+        <div
+          key={pIdx}
+          id={isContactBlock ? "contact" : undefined}
+          className="mb-6 border-l-2 border-primary/30 pl-4 py-1 hover:border-primary transition duration-300 scroll-mt-24"
+        >
+          <h2 className="text-base font-bold text-foreground mb-1.5 flex items-center gap-2">
             {heading}
-          </h3>
+          </h2>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            {rest}
+            {renderTextWithEmails(rest)}
           </p>
         </div>
       );
@@ -73,7 +94,7 @@ export default function PolicyTemplate({ currentSlug }: PolicyTemplateProps) {
 
     return (
       <p key={pIdx} className="text-sm text-muted-foreground leading-relaxed mb-4">
-        {text}
+        {renderTextWithEmails(text)}
       </p>
     );
   };
@@ -99,7 +120,7 @@ export default function PolicyTemplate({ currentSlug }: PolicyTemplateProps) {
                 {titleDisplayMap[currentSlug] || currentSection.title}
               </h1>
               <p className="text-xs text-muted-foreground mt-2">
-                Last updated: June 2026 • {trivlloData.company_name} Customer Protection
+                Last updated: June 14, 2026 • {trivlloData.company_name} Customer Protection
               </p>
             </div>
           </div>

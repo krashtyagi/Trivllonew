@@ -7,12 +7,19 @@ import {
 import ToursClientPage from "./tours-client";
 import JsonLd from "@/components/seo/JsonLd";
 import DestinationDirectoryLinks from "@/components/seo/DestinationDirectoryLinks";
+import TrivlloBrandFaq, { TOURS_FAQS } from "@/components/seo/TrivlloBrandFaq";
 import {
   buildMetadata,
   generateBreadcrumbJsonLd,
   generateCollectionPageJsonLd,
+  generateFAQJsonLd,
 } from "@/lib/seo";
 import { getTourCompaniesServer } from "@/lib/server/tours";
+import {
+  getTourSectionsServer,
+  getRankedTourCompaniesServer,
+  TOUR_SECTIONS_PAGE_SIZE,
+} from "@/lib/server/home-discovery";
 import { getAllActiveDestinationSummaries } from "@/lib/server/destinations";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +35,18 @@ export default async function Page() {
       queryFn: () => getTourCompaniesServer(),
     }),
     getAllActiveDestinationSummaries(),
+    queryClient.prefetchInfiniteQuery({
+      queryKey: ["tour_sections_feed", TOUR_SECTIONS_PAGE_SIZE],
+      queryFn: ({ pageParam = 1 }) =>
+        getTourSectionsServer(pageParam as number, TOUR_SECTIONS_PAGE_SIZE),
+      initialPageParam: 1,
+    }),
+    queryClient.prefetchInfiniteQuery({
+      queryKey: ["ranked_tour_companies", "A"],
+      queryFn: ({ pageParam = 1 }) =>
+        getRankedTourCompaniesServer("A", pageParam as number, 10),
+      initialPageParam: 1,
+    }),
   ]);
 
   const collectionItems = (tourCompaniesRes?.data || [])
@@ -46,6 +65,7 @@ export default async function Page() {
           { name: "Tours", url: "/tours" },
         ])}
       />
+      <JsonLd data={generateFAQJsonLd(TOURS_FAQS)} />
       {collectionItems.length > 0 && (
         <JsonLd
           data={generateCollectionPageJsonLd({
@@ -61,6 +81,7 @@ export default async function Page() {
       <HydrationBoundary state={dehydrate(queryClient)}>
         <ToursClientPage />
         <DestinationDirectoryLinks destinations={destinations} focus="tours" />
+        <TrivlloBrandFaq variant="tours" />
       </HydrationBoundary>
     </>
   );

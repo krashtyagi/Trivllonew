@@ -41,6 +41,36 @@ export const getTourCompanies = async (params?: { city?: string; page?: number; 
   }
 };
 
+export const getTourSections = async (page: number = 1, limit: number = 4) => {
+  try {
+    const res = await axiosApi.get("/tours/home/sections", {
+      params: { page, limit },
+    });
+    return (
+      res.data || {
+        success: true,
+        sections: [],
+        page,
+        limit,
+        totalSections: 0,
+        hasMore: false,
+        nextPage: null,
+      }
+    );
+  } catch (error) {
+    console.error("Error fetching paginated tour sections:", error);
+    return {
+      success: false,
+      sections: [],
+      page,
+      limit,
+      totalSections: 0,
+      hasMore: false,
+      nextPage: null,
+    };
+  }
+};
+
 export type RankedTourItem = {
   _id: string;
   name: string;

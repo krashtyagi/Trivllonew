@@ -3,9 +3,9 @@
 import { cn } from "@/lib/utils";
 import { Suspense, useEffect } from "react";
 import { ErrorBoundary } from "react-error-boundary";
-import HotelFramePage from "@/components/frame-pages/HotelFramePage";
+import HomeDiscoveryFramePage from "@/components/frame-pages/HomeDiscoveryFramePage";
 import type { CityTrends } from "@/types";
-import { PageSkeleton } from "@/components/loader/skeleton";
+import { HomePageSkeleton } from "@/components/loader/skeleton";
 import { MessageModal } from "@/components/messagemodal";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Categories } from "@/types";
@@ -53,7 +53,7 @@ const HotelHomeClient = () => {
   return (
     <div className={cn("w-full", ismobile ? "" : "")}>
       <ErrorBoundary fallback={<MessageModal title="Error" description="Something went wrong" />}>
-        <Suspense fallback={<PageSkeleton />}>
+        <Suspense fallback={<HomePageSkeleton firstRowVariant="destination" />}>
           <FilterBox
             city={city}
             date={date}
@@ -109,7 +109,7 @@ const HotelHomeClient = () => {
               "md:flex-col flex gap-2 md:gap-4 bg-background pt-1 pb-4 md:py-4"
             )}
           >
-            <HotelFramePage type="hotels" />
+            <HomeDiscoveryFramePage />
           </div>
         </Suspense>
       </ErrorBoundary>

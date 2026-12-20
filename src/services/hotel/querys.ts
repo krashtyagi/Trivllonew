@@ -8,6 +8,7 @@ import {
   SearchCity,
   HotelsSearch,
   getNewHotels,
+  getHotelSections,
   getRankedHotels,
   getHotelDetails,
 } from "./hotel.service";
@@ -38,6 +39,22 @@ export const useGetNewHotels = () => {
     refetchOnMount: false,
     refetchOnReconnect: true,
     retry: false,
+  });
+};
+
+export const HOTEL_SECTIONS_PAGE_SIZE = 4;
+
+export const useInfiniteHotelSections = (limit = HOTEL_SECTIONS_PAGE_SIZE) => {
+  return useInfiniteQuery({
+    queryKey: ["hotel_sections_feed", limit],
+    queryFn: ({ pageParam = 1 }) =>
+      getHotelSections(pageParam as number, limit),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage: any) =>
+      lastPage?.hasMore ? lastPage.nextPage ?? lastPage.page + 1 : undefined,
+    staleTime: 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
   });
 };
 

@@ -205,6 +205,9 @@ const FilterBox = ({
           <div className="absolute inset-0 bg-gradient-to-b from-white/30 via-white/5 to-white/70 pointer-events-none" />
 
           <div className="relative z-10 max-w-sm mb-1.5">
+            <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-emerald-900/90 mb-0.5">
+              Trivllo • Verified India Travel
+            </span>
             <p className="text-lg sm:text-xl font-black tracking-tight text-slate-900 leading-[1.12]">
               {isTour ? "Find Your Next Adventure" : "Find Your Perfect Stay"}
             </p>
@@ -450,11 +453,14 @@ const FilterBox = ({
             {/* Left Header & Filter */}
             <div className="col-span-12 xl:col-span-8 flex flex-col justify-center">
               <div className="max-w-2xl mb-2">
+                <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-900 dark:text-emerald-300 mb-0.5">
+                  Trivllo (trivllo.com) • Verified Hotels &amp; Tours in India
+                </span>
                 <h1 className="text-xl sm:text-2xl md:text-3xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2 leading-tight">
                   <span>
                     {isTour
-                      ? "Find Your Next Adventure"
-                      : "Find Your Perfect Stay"}
+                      ? "Find Your Next Adventure with Trivllo"
+                      : "Find Your Perfect Stay with Trivllo"}
                   </span>
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-medium leading-normal max-w-xl mt-0.5">

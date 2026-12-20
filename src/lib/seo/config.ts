@@ -2,15 +2,28 @@ import trivlloData from "@/../trivllo.json";
 
 export const SITE_URL = trivlloData.contact.website.replace(/\/+$/, "");
 export const SITE_NAME = trivlloData.company_name;
-export const OG_IMAGE = "/hotels/hotel-room.png";
-export const TOUR_OG_IMAGE = "/tours/tour-image.png";
-export const LOGO_URL = "/trivllo-logo.svg";
+export const LEGAL_NAME = "Trivllo Technologies Pvt. Ltd.";
+export const OG_IMAGE = "/og/trivllo-og.jpg";
+export const TOUR_OG_IMAGE = "/og/trivllo-tours-og.jpg";
+export const LOGO_URL = "/icons/icon-512.png";
 export const LOCALE = "en_IN";
+
+export const VERIFIED_SOCIAL_PROFILES: string[] = [
+  "https://www.instagram.com/trivllo",
+  "https://www.facebook.com/profile.php?id=61590569073379",
+  "https://twitter.com/trivllo",
+];
 
 export const DEFAULT_KEYWORDS: string[] = [
   "Trivllo",
   "trivllo",
   "trivllo.com",
+  "www.trivllo.com",
+  "trivllo india",
+  "trivllo travel",
+  "trivllo hotel booking",
+  "trivllo tours",
+  "Trivllo Technologies",
   "hotel booking India",
   "book hotels online India",
   "best hotels in India",
@@ -72,9 +85,9 @@ export interface PageSeoEntry {
 
 export const PAGE_SEO = {
   home: {
-    title: "Trivllo — Book Verified Hotels, Stays & Guided Tours Across India",
+    title: "Trivllo — Book Verified Hotels & Guided Tours in India",
     description:
-      "Discover and book verified hotels, boutique stays, resorts, and curated tour packages across India on Trivllo (trivllo.com) with transparent pricing and instant confirmation.",
+      "Book verified hotels, resorts, homestays, and guided tours across India on Trivllo (trivllo.com). Transparent pricing, real availability, instant booking.",
     canonical: "/",
     keywords: [
       ...DEFAULT_KEYWORDS,
@@ -86,12 +99,12 @@ export const PAGE_SEO = {
     ],
     ogTitle: "Trivllo — Verified Hotels, Stays & Curated Tours in India",
     ogDescription:
-      "Explore verified hotels, resorts, homestays, and guided tours across top Indian destinations with instant booking confirmation.",
+      "Explore verified hotels, resorts, homestays, and guided tours across top Indian destinations on Trivllo (trivllo.com) with instant booking confirmation.",
   },
   hotels: {
     title: "Hotels & Stays in India — Book Verified Rooms | Trivllo",
     description:
-      "Browse verified luxury resorts, boutique hotels, homestays, and budget stays across India. Compare real room availability, amenities, and transparent rates on Trivllo.",
+      "Browse verified hotels, resorts, homestays, and budget stays across India on Trivllo. Compare real room availability, amenities, and transparent rates.",
     canonical: "/hotels",
     keywords: [
       ...DEFAULT_KEYWORDS,
@@ -129,7 +142,7 @@ export const PAGE_SEO = {
       "Discover verified tour operators and curated multi-day itineraries across India on Trivllo.",
     images: [
       {
-        url: "/tours/tour-image.png",
+        url: TOUR_OG_IMAGE,
         width: 1200,
         height: 630,
         alt: "Guided Tours & Holiday Packages in India — Trivllo",
