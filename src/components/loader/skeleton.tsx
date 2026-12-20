@@ -180,12 +180,23 @@ export function CarouselRowSkeleton({
 export function BannerSkeleton() {
   return (
     <div className="w-full my-0 pb-1">
-      <div className="w-full flex flex-col items-center">
-        <div className="relative h-[344px] sm:h-[408px] lg:h-[468px] w-full flex items-center justify-center">
+      <div className="min-[450px]:hidden w-full animate-pulse">
+        <div className="h-[25rem] w-full bg-zinc-900/60 border-y border-zinc-800 flex flex-col justify-between p-4">
+          <div className="space-y-3 my-auto">
+            <Skeleton className="h-5 w-24 rounded-full bg-zinc-800" />
+            <Skeleton className="h-8 w-2/3 rounded-lg bg-zinc-800" />
+            <Skeleton className="h-3.5 w-1/3 rounded-md bg-zinc-800" />
+            <Skeleton className="h-9 w-32 rounded-full bg-zinc-800" />
+          </div>
+          <Skeleton className="h-12 w-full rounded-xl bg-zinc-800/80" />
+        </div>
+      </div>
+      <div className="hidden min-[450px]:flex w-full flex-col items-center">
+        <div className="relative h-[408px] lg:h-[468px] w-full flex items-center justify-center">
           <Skeleton className="hidden lg:block absolute w-56 h-[340px] rounded-[24px] bg-muted/70 -translate-x-[520px] -translate-y-11 rotate-[12deg] border border-border/50" />
-          <Skeleton className="hidden sm:block absolute w-52 lg:w-60 h-[310px] lg:h-[350px] rounded-[24px] bg-muted/85 -translate-x-[255px] lg:-translate-x-[385px] -translate-y-3 rotate-[6.5deg] border border-border/60" />
-          <Skeleton className="absolute w-[74%] max-w-[312px] sm:max-w-[520px] lg:max-w-[680px] h-[300px] sm:h-[340px] lg:h-[396px] rounded-[24px] bg-muted translate-y-2 sm:translate-y-3 border border-border/70 shadow-xl z-10" />
-          <Skeleton className="hidden sm:block absolute w-52 lg:w-60 h-[310px] lg:h-[350px] rounded-[24px] bg-muted/85 translate-x-[255px] lg:translate-x-[385px] -translate-y-3 -rotate-[6.5deg] border border-border/60" />
+          <Skeleton className="absolute w-52 lg:w-60 h-[310px] lg:h-[350px] rounded-[24px] bg-muted/85 -translate-x-[255px] lg:-translate-x-[385px] -translate-y-3 rotate-[6.5deg] border border-border/60" />
+          <Skeleton className="absolute w-[62%] max-w-[520px] lg:max-w-[680px] h-[340px] lg:h-[396px] rounded-[24px] bg-muted translate-y-3 border border-border/70 shadow-xl z-10" />
+          <Skeleton className="absolute w-52 lg:w-60 h-[310px] lg:h-[350px] rounded-[24px] bg-muted/85 translate-x-[255px] lg:translate-x-[385px] -translate-y-3 -rotate-[6.5deg] border border-border/60" />
           <Skeleton className="hidden lg:block absolute w-56 h-[340px] rounded-[24px] bg-muted/70 translate-x-[520px] -translate-y-11 -rotate-[12deg] border border-border/50" />
         </div>
         <div className="mt-1 flex items-center justify-center gap-3">
