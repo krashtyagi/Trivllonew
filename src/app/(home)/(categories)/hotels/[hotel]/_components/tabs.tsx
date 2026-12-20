@@ -306,42 +306,67 @@ function BookingCard({
   }, [showCalendar]);
 
   return (
-    <Card className="border border-border shadow-xl rounded-2xl bg-background/90 text-foreground overflow-visible relative">
-      <CardContent className="p-3 sm:p-6 space-y-3 sm:space-y-6">
+    <Card className="border border-black/[0.08] dark:border-white/[0.1] shadow-[0_14px_40px_-12px_rgba(15,23,42,0.16)] rounded-2xl bg-background/95 backdrop-blur-sm text-foreground overflow-visible relative">
+      <CardContent className="p-4 sm:p-6 space-y-4">
+        <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-border/60">
+          <div>
+            <p className="font-[family-name:var(--font-outfit)] text-[10px] text-muted-foreground font-medium uppercase tracking-[0.14em] mb-0.5">
+              {t("hotel.prices")}
+            </p>
+            {isLoading ? (
+              <div className="animate-pulse h-6 sm:h-7 w-28 sm:w-36 bg-muted rounded-md" />
+            ) : minPrice > 0 ? (
+              <p className="font-[family-name:var(--font-outfit)] text-lg sm:text-2xl font-medium tracking-[-0.02em] text-foreground">
+                ₹{minPrice.toLocaleString("en-IN")}
+                {maxPrice > minPrice
+                  ? ` – ₹${maxPrice.toLocaleString("en-IN")}`
+                  : ""}
+                <span className="text-xs font-light text-muted-foreground ml-1">
+                  / night
+                </span>
+              </p>
+            ) : (
+              <p className="font-[family-name:var(--font-outfit)] text-sm sm:text-base font-normal text-muted-foreground">
+                {t("hotel.selectDates")}
+              </p>
+            )}
+          </div>
+        </div>
+
         <div
           ref={containerRef}
-          className="relative rounded-xl sm:rounded-2xl border border-border divide-x divide-border flex overflow-visible bg-background z-1"
+          className="relative z-20 rounded-xl border border-border divide-x divide-border flex overflow-visible bg-background"
         >
           <div
-            className="flex-1 p-2.5 sm:p-4 hover:bg-muted cursor-pointer transition rounded-l-xl sm:rounded-l-2xl"
+            className="flex-1 p-3 hover:bg-muted/60 cursor-pointer transition rounded-l-xl"
             onClick={handleToggleCalendar}
           >
-            <span className="text-[10px] uppercase font-black text-muted-foreground block mb-0.5 sm:mb-1">
+            <span className="text-[9.5px] uppercase font-medium tracking-[0.12em] text-muted-foreground block mb-1">
               {t("hotel.checkIn")}
             </span>
-            <p className="text-xs sm:text-sm font-bold text-foreground">
+            <p className="font-[family-name:var(--font-outfit)] text-xs sm:text-sm font-normal text-foreground">
               {date?.from
-                ? format(date.from, "dd/MM/yyyy")
+                ? format(date.from, "dd MMM yyyy")
                 : t("hotel.addDate")}
             </p>
           </div>
           <div
-            className="flex-1 p-2.5 sm:p-4 hover:bg-muted cursor-pointer transition rounded-r-xl sm:rounded-r-2xl"
+            className="flex-1 p-3 hover:bg-muted/60 cursor-pointer transition rounded-r-xl"
             onClick={handleToggleCalendar}
           >
-            <span className="text-[10px] uppercase font-black text-muted-foreground block mb-0.5 sm:mb-1">
+            <span className="text-[9.5px] uppercase font-medium tracking-[0.12em] text-muted-foreground block mb-1">
               {t("hotel.checkOut")}
             </span>
-            <p className="text-xs sm:text-sm font-bold text-foreground">
-              {date?.to ? format(date.to, "dd/MM/yyyy") : t("hotel.addDate")}
+            <p className="font-[family-name:var(--font-outfit)] text-xs sm:text-sm font-normal text-foreground">
+              {date?.to ? format(date.to, "dd MMM yyyy") : t("hotel.addDate")}
             </p>
           </div>
           {showCalendar && (
             <div
               className={cn(
-                "absolute p-2 z-[100px] bg-background border border-border shadow-2xl rounded-2xl",
+                "absolute p-2 z-[100] bg-background border border-border shadow-2xl rounded-2xl",
                 "top-full mt-2 left-1/2 -translate-x-1/2",
-                " w-[98vw] md:w-auto",
+                "w-[calc(100vw-2rem)] max-w-[640px] md:w-auto overflow-x-auto",
               )}
               onClick={(e) => e.stopPropagation()}
             >
@@ -349,7 +374,7 @@ function BookingCard({
             </div>
           )}
         </div>
-        <div className="rounded-xl sm:rounded-2xl border border-border p-0.5 sm:p-1 bg-background w-full">
+        <div className="rounded-xl border border-border p-0.5 bg-background w-full">
           <VisitorsMembers
             showCalendar={false}
             maxLimit={maxGuests}
@@ -357,24 +382,10 @@ function BookingCard({
             maxChildren={maxChildren}
           />
         </div>
-        <div className="py-1 sm:py-2">
-          <p className="text-[10px] sm:text-xs text-muted-foreground font-bold uppercase mb-0.5 sm:mb-1">
-            {t("hotel.prices")}
-          </p>
-          {isLoading ? (
-            <div className="animate-pulse h-6 sm:h-8 w-24 sm:w-32 bg-muted rounded" />
-          ) : (
-            <p className="text-base sm:text-2xl font-black text-foreground">
-              {minPrice > 0
-                ? `₹${minPrice} to ₹${maxPrice}`
-                : t("hotel.selectDates")}
-            </p>
-          )}
-        </div>
         <Button
           id="show-rooms-btn"
           disabled={isInvalidDates}
-          className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold h-10 sm:h-14 rounded-xl sm:rounded-2xl text-xs sm:text-lg shadow-md sm:shadow-lg transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-[family-name:var(--font-outfit)] font-medium tracking-wide h-11 sm:h-12 rounded-xl text-sm sm:text-[15px] shadow-md transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           onClick={async (e) => {
             e.preventDefault();
             setFetch(true);
@@ -394,7 +405,7 @@ function BookingCard({
         >
           {t("hotel.showRooms")}
         </Button>
-        <p className="text-[10px] sm:text-[11px] text-center text-muted-foreground font-medium italic">
+        <p className="text-[11px] text-center text-muted-foreground font-light italic">
           {t("hotel.bestPriceGuaranteed")}
         </p>
       </CardContent>

@@ -1,5 +1,4 @@
-import { ChevronDown, LogIn, Mail, X } from "lucide-react";
-import { motion } from "framer-motion";
+import { ChevronDown, Mail, X } from "lucide-react";
 import { Button } from "../ui/button";
 import { LofinFormFields, Sign_in_hover } from "../auth/_components/sign-in-hover";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -128,74 +127,5 @@ export const PopLogin = ({
                 </div>
             </div>
         </div>
-    );
-};
-
-export const LoginReminderPopup = ({
-    onOpenLogin,
-    onDismiss,
-    durationMs = 10000,
-}: {
-    onOpenLogin: () => void;
-    onDismiss: () => void;
-    durationMs?: number;
-}) => {
-    return (
-        <motion.div
-            role="button"
-            tabIndex={0}
-            aria-label="Open login dialog"
-            initial={{ opacity: 0, y: 24, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.96 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            onClick={onOpenLogin}
-            onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onOpenLogin();
-                }
-            }}
-            className="fixed right-4 bottom-20 md:bottom-6 z-[60] w-[calc(100vw-2rem)] max-w-[310px] overflow-hidden rounded-2xl border border-black/[0.08] dark:border-white/[0.12] bg-background/95 backdrop-blur-xl shadow-[0_22px_50px_-12px_rgba(15,23,42,0.34),0_8px_20px_-8px_rgba(15,23,42,0.2)] cursor-pointer group hover:border-primary/40 transition-colors"
-        >
-            <button
-                type="button"
-                aria-label="Dismiss login reminder"
-                onClick={(e) => {
-                    e.stopPropagation();
-                    onDismiss();
-                }}
-                className="absolute top-2.5 right-2.5 p-1 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
-            >
-                <X className="w-3.5 h-3.5" />
-            </button>
-
-            <div className="flex items-start gap-3 p-3.5 pr-8">
-                <div className="h-9 w-9 shrink-0 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-                    <LogIn className="w-4 h-4" />
-                </div>
-                <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold text-foreground leading-tight">
-                        Sign in to Trivllo
-                    </p>
-                    <p className="mt-1 text-[11.5px] text-muted-foreground leading-snug">
-                        Access your bookings, saved stays, and member-only offers.
-                    </p>
-                    <span className="mt-2 inline-flex items-center px-3 py-1 rounded-full bg-primary text-primary-foreground text-[11px] font-semibold group-hover:opacity-90 transition-opacity">
-                        Log In Now
-                    </span>
-                </div>
-            </div>
-
-            <div className="h-[3px] w-full bg-muted/70 overflow-hidden">
-                <motion.div
-                    initial={{ scaleX: 1 }}
-                    animate={{ scaleX: 0 }}
-                    transition={{ duration: durationMs / 1000, ease: "linear" }}
-                    style={{ transformOrigin: "left center" }}
-                    className="h-full w-full bg-primary"
-                />
-            </div>
-        </motion.div>
     );
 };

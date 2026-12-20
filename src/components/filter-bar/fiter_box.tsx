@@ -204,14 +204,28 @@ const FilterBox = ({
           {/* Subtle gradient to ensure clear contrast */}
           <div className="absolute inset-0 bg-gradient-to-b from-white/30 via-white/5 to-white/70 pointer-events-none" />
 
-          <div className="relative z-10 max-w-sm mb-1.5">
-            <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-emerald-900/90 mb-0.5">
+          <div className="relative z-10 max-w-sm mb-2">
+            <span className="inline-block font-[family-name:var(--font-outfit)] text-[9.5px] font-medium uppercase tracking-[0.2em] text-emerald-950/80 mb-1">
               Trivllo • Verified India Travel
             </span>
-            <p className="text-lg sm:text-xl font-black tracking-tight text-slate-900 leading-[1.12]">
-              {isTour ? "Find Your Next Adventure" : "Find Your Perfect Stay"}
+            <p className="font-[family-name:var(--font-outfit)] text-xl sm:text-[22px] font-light tracking-[-0.02em] text-slate-900 leading-[1.15]">
+              {isTour ? (
+                <>
+                  Find Your{" "}
+                  <span className="font-[family-name:var(--font-display)] italic font-medium text-emerald-900">
+                    Next Adventure
+                  </span>
+                </>
+              ) : (
+                <>
+                  Find Your{" "}
+                  <span className="font-[family-name:var(--font-display)] italic font-medium text-emerald-900">
+                    Perfect Stay
+                  </span>
+                </>
+              )}
             </p>
-            <p className="text-[10px] sm:text-[11px] text-slate-700 font-medium leading-tight mt-0.5 max-w-[280px]">
+            <p className="font-[family-name:var(--font-outfit)] text-[11px] text-slate-700/90 font-light leading-relaxed mt-1 max-w-[290px] tracking-[0.01em]">
               {isTour
                 ? "Discover guided treks, rafting, and bespoke expeditions across India."
                 : "Discover handpicked hotels, from cozy stays to luxury escapes, across India."}
@@ -277,13 +291,13 @@ const FilterBox = ({
                       if (isTour) RouterPush(router, "/hotels");
                     }}
                     className={cn(
-                      "relative z-10 flex-1 flex items-center justify-center gap-1.5 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer select-none",
+                      "relative z-10 flex-1 flex items-center justify-center gap-1.5 py-1 rounded-full font-[family-name:var(--font-outfit)] text-[11px] font-medium tracking-wide transition-colors cursor-pointer select-none",
                       !isTour
                         ? "text-white"
                         : "text-slate-600 dark:text-zinc-400 hover:text-black dark:hover:text-white",
                     )}
                   >
-                    <Building2 className="w-3.5 h-3.5" />
+                    <Building2 className="w-3.5 h-3.5 stroke-[1.75]" />
                     <span>Hotels</span>
                   </button>
 
@@ -293,13 +307,13 @@ const FilterBox = ({
                       if (!isTour) RouterPush(router, "/tours");
                     }}
                     className={cn(
-                      "relative z-10 flex-1 flex items-center justify-center gap-1.5 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer select-none",
+                      "relative z-10 flex-1 flex items-center justify-center gap-1.5 py-1 rounded-full font-[family-name:var(--font-outfit)] text-[11px] font-medium tracking-wide transition-colors cursor-pointer select-none",
                       isTour
                         ? "text-white"
                         : "text-slate-600 dark:text-zinc-400 hover:text-black dark:hover:text-white",
                     )}
                   >
-                    <Mountain className="w-3.5 h-3.5" />
+                    <Mountain className="w-3.5 h-3.5 stroke-[1.75]" />
                     <span>Tours</span>
                   </button>
                 </div>
@@ -316,12 +330,12 @@ const FilterBox = ({
                   className="border border-gray-200/90 dark:border-zinc-700/80 rounded-xl px-1.5 py-1 min-[360px]:px-2 flex items-center justify-between cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-800/60 transition-colors"
                 >
                   <div className="flex items-center gap-1 min-w-0 flex-1">
-                    <Calendar className="w-3 h-3 min-[360px]:w-3.5 min-[360px]:h-3.5 text-[#0c3926] dark:text-emerald-400 shrink-0" />
+                    <Calendar className="w-3 h-3 min-[360px]:w-3.5 min-[360px]:h-3.5 text-[#0c3926] dark:text-emerald-400 shrink-0 stroke-[1.6]" />
                     <div className="flex flex-col min-w-0 flex-1">
-                      <span className="text-[6.5px] min-[280px]:text-[7px] min-[360px]:text-[8px] font-bold tracking-tight text-muted-foreground uppercase leading-none whitespace-nowrap block truncate">
+                      <span className="text-[6.5px] min-[280px]:text-[7px] min-[360px]:text-[8px] font-medium tracking-[0.08em] text-muted-foreground uppercase leading-none whitespace-nowrap block truncate">
                         {isTour ? "BOOKING DATE" : "CHECK-IN - CHECK-OUT"}
                       </span>
-                      <span className="text-[9.5px] min-[360px]:text-[11px] font-bold text-foreground truncate mt-0.5 leading-none">
+                      <span className="font-[family-name:var(--font-outfit)] text-[9.5px] min-[360px]:text-[11px] font-normal text-foreground truncate mt-0.5 leading-none">
                         {displayDateRange}
                       </span>
                     </div>
@@ -334,12 +348,12 @@ const FilterBox = ({
                   className="border border-gray-200/90 dark:border-zinc-700/80 rounded-xl px-1.5 py-1 min-[360px]:px-2 flex items-center justify-between cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-800/60 transition-colors"
                 >
                   <div className="flex items-center gap-1 min-w-0 flex-1">
-                    <User className="w-3 h-3 min-[360px]:w-3.5 min-[360px]:h-3.5 text-[#0c3926] dark:text-emerald-400 shrink-0" />
+                    <User className="w-3 h-3 min-[360px]:w-3.5 min-[360px]:h-3.5 text-[#0c3926] dark:text-emerald-400 shrink-0 stroke-[1.6]" />
                     <div className="flex flex-col min-w-0 flex-1">
-                      <span className="text-[6.5px] min-[280px]:text-[7px] min-[360px]:text-[8px] font-bold tracking-tight text-muted-foreground uppercase leading-none whitespace-nowrap block truncate">
+                      <span className="text-[6.5px] min-[280px]:text-[7px] min-[360px]:text-[8px] font-medium tracking-[0.08em] text-muted-foreground uppercase leading-none whitespace-nowrap block truncate">
                         GUESTS
                       </span>
-                      <span className="text-[9.5px] min-[360px]:text-[11px] font-bold text-foreground truncate mt-0.5 leading-none">
+                      <span className="font-[family-name:var(--font-outfit)] text-[9.5px] min-[360px]:text-[11px] font-normal text-foreground truncate mt-0.5 leading-none">
                         {displayGuests}
                       </span>
                     </div>
@@ -352,21 +366,21 @@ const FilterBox = ({
               <Button
                 onClick={handleSearchClick}
                 disabled={loading}
-                className="mt-1.5 w-full bg-[#0c3926] hover:bg-[#072619] text-white font-bold text-xs h-7.5 sm:h-8 rounded-full shadow-md flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all"
+                className="mt-1.5 w-full bg-[#0c3926] hover:bg-[#072619] text-white font-[family-name:var(--font-outfit)] font-medium tracking-wide text-xs h-7.5 sm:h-8 rounded-full shadow-md flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all"
               >
                 {loading ? (
                   <Spinner />
                 ) : (
                   <>
-                    <Search className="w-3.5 h-3.5 shrink-0" />
+                    <Search className="w-3.5 h-3.5 shrink-0 stroke-[1.75]" />
                     <span>{isTour ? "Search Tours" : "Search Hotels"}</span>
-                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0 stroke-[1.75]" />
                   </>
                 )}
               </Button>
 
               {/* Trust Badges */}
-              <div className="mt-1.5 pt-1 border-t border-gray-100 dark:border-zinc-800/80 flex items-center justify-between text-[7.5px] min-[360px]:text-[8.5px] text-muted-foreground font-medium px-0.5">
+              <div className="mt-1.5 pt-1 border-t border-gray-100 dark:border-zinc-800/80 flex items-center justify-between text-[7.5px] min-[360px]:text-[8.5px] text-muted-foreground font-normal tracking-[0.01em] px-0.5">
                 <span className="flex items-center gap-1">
                   <CheckCircle2 className="w-3 h-3 text-emerald-700 dark:text-emerald-400 shrink-0" />
                   <span>Best Prices</span>
@@ -400,21 +414,21 @@ const FilterBox = ({
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/15 group-hover:from-black/90 transition-colors" />
 
             <div className="relative z-0 flex justify-between items-center">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/95 text-emerald-950 font-bold text-[9px] shadow-sm">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/95 text-emerald-950 font-medium text-[9px] tracking-wide shadow-sm">
                 <Sparkles className="w-2.5 h-2.5 text-emerald-700" />
                 Featured
               </span>
             </div>
 
             <div className="relative z-0 space-y-0.5">
-              <h3 className="text-sm sm:text-base font-extrabold text-white drop-shadow">
+              <h3 className="font-[family-name:var(--font-display)] text-sm sm:text-base font-medium text-white drop-shadow tracking-wide">
                 Explore {currentFeatured.city}
               </h3>
-              <p className="text-[10px] text-white/90 drop-shadow line-clamp-1 max-w-xs font-medium leading-snug">
+              <p className="font-[family-name:var(--font-outfit)] text-[10px] text-white/90 drop-shadow line-clamp-1 max-w-xs font-light leading-snug">
                 {currentFeatured.tagline}
               </p>
               <div className="pt-1 flex items-center justify-between">
-                <button className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur-md text-white border border-white/30 text-[10px] font-semibold shadow transition-all active:scale-95 cursor-pointer">
+                <button className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur-md text-white border border-white/30 text-[10px] font-normal tracking-wide shadow transition-all active:scale-95 cursor-pointer">
                   <span>{isTour ? "Explore Tours" : "Explore Hotels"}</span>
                   <ArrowRight className="w-2.5 h-2.5" />
                 </button>
@@ -452,18 +466,30 @@ const FilterBox = ({
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 items-center">
             {/* Left Header & Filter */}
             <div className="col-span-12 xl:col-span-8 flex flex-col justify-center">
-              <div className="max-w-2xl mb-2">
-                <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-900 dark:text-emerald-300 mb-0.5">
+              <div className="max-w-2xl mb-3">
+                <span className="inline-block font-[family-name:var(--font-outfit)] text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.2em] text-emerald-950/85 dark:text-emerald-300/90 mb-1">
                   Trivllo (trivllo.com) • Verified Hotels &amp; Tours in India
                 </span>
-                <h1 className="text-xl sm:text-2xl md:text-3xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2 leading-tight">
-                  <span>
-                    {isTour
-                      ? "Find Your Next Adventure with Trivllo"
-                      : "Find Your Perfect Stay with Trivllo"}
-                  </span>
+                <h1 className="font-[family-name:var(--font-outfit)] text-2xl sm:text-3xl md:text-[34px] font-light tracking-[-0.02em] text-slate-900 dark:text-white leading-[1.16]">
+                  {isTour ? (
+                    <>
+                      Find Your{" "}
+                      <span className="font-[family-name:var(--font-display)] italic font-medium text-emerald-900 dark:text-emerald-300">
+                        Next Adventure
+                      </span>{" "}
+                      <span className="font-normal">with Trivllo</span>
+                    </>
+                  ) : (
+                    <>
+                      Find Your{" "}
+                      <span className="font-[family-name:var(--font-display)] italic font-medium text-emerald-900 dark:text-emerald-300">
+                        Perfect Stay
+                      </span>{" "}
+                      <span className="font-normal">with Trivllo</span>
+                    </>
+                  )}
                 </h1>
-                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-medium leading-normal max-w-xl mt-0.5">
+                <p className="font-[family-name:var(--font-outfit)] text-xs sm:text-[13.5px] text-slate-700/90 dark:text-slate-300 font-light tracking-[0.01em] leading-relaxed max-w-xl mt-1">
                   {isTour
                     ? "Discover guided treks, thrilling river rafting, cultural journeys, and bespoke expeditions across India."
                     : "Discover handpicked hotels, from cozy stays to luxury escapes, across the most beautiful places in India."}
@@ -495,16 +521,16 @@ const FilterBox = ({
                         : "col-span-6 sm:col-span-4",
                     )}
                   >
-                    <Calendar className="w-4 h-4 text-emerald-700 shrink-0" />
+                    <Calendar className="w-4 h-4 text-emerald-700 shrink-0 stroke-[1.6]" />
                     <div className="flex-1 min-w-0">
-                      <p className="text-[9px] uppercase font-bold tracking-wider text-muted-foreground leading-none">
+                      <p className="text-[9px] uppercase font-medium tracking-[0.12em] text-muted-foreground leading-none">
                         {isTour ? "Booking Date" : "Check-in - Check-out"}
                       </p>
-                      <p className="text-xs font-semibold truncate text-foreground mt-0.5">
+                      <p className="font-[family-name:var(--font-outfit)] text-xs font-normal tracking-[-0.01em] truncate text-foreground mt-0.5">
                         {displayDateRange}
                       </p>
                     </div>
-                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground shrink-0 stroke-[1.6]" />
                   </div>
 
                   {/* 3. Guests Field */}
@@ -517,16 +543,16 @@ const FilterBox = ({
                         : "col-span-6 sm:col-span-2",
                     )}
                   >
-                    <User className="w-4 h-4 text-emerald-700 shrink-0" />
+                    <User className="w-4 h-4 text-emerald-700 shrink-0 stroke-[1.6]" />
                     <div className="flex-1 min-w-0">
-                      <p className="text-[9px] uppercase font-bold tracking-wider text-muted-foreground leading-none">
+                      <p className="text-[9px] uppercase font-medium tracking-[0.12em] text-muted-foreground leading-none">
                         Guests
                       </p>
-                      <p className="text-xs font-semibold truncate text-foreground mt-0.5">
+                      <p className="font-[family-name:var(--font-outfit)] text-xs font-normal tracking-[-0.01em] truncate text-foreground mt-0.5">
                         {displayGuests}
                       </p>
                     </div>
-                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground shrink-0 stroke-[1.6]" />
                   </div>
 
                   {/* 5. Search Button */}
@@ -541,13 +567,13 @@ const FilterBox = ({
                     <Button
                       onClick={handleSearchClick}
                       disabled={loading}
-                      className="w-full bg-[#0c3926] hover:bg-[#072619] text-white font-bold rounded-xl px-3 py-2.5 h-10 sm:h-11 text-xs flex items-center justify-center gap-1.5 shadow-md hover:shadow-lg active:scale-95 transition-all cursor-pointer"
+                      className="w-full bg-[#0c3926] hover:bg-[#072619] text-white font-[family-name:var(--font-outfit)] font-medium tracking-wide rounded-xl px-3 py-2.5 h-10 sm:h-11 text-xs flex items-center justify-center gap-1.5 shadow-md hover:shadow-lg active:scale-95 transition-all cursor-pointer"
                     >
                       {loading ? (
                         <Spinner />
                       ) : (
                         <>
-                          <Search className="w-3.5 h-3.5 shrink-0" />
+                          <Search className="w-3.5 h-3.5 shrink-0 stroke-[1.75]" />
                           <span className="truncate">
                             {isTour ? "Search Tours" : "Search Hotels"}
                           </span>
@@ -558,7 +584,7 @@ const FilterBox = ({
                 </div>
 
                 {/* Compact Trust Badges */}
-                <div className="mt-1.5 pt-1.5 border-t border-border/30 flex items-center gap-3 text-[10px] text-muted-foreground font-medium flex-wrap">
+                <div className="mt-1.5 pt-1.5 border-t border-border/30 flex items-center gap-3 font-[family-name:var(--font-outfit)] text-[10px] text-muted-foreground font-normal tracking-[0.02em] flex-wrap">
                   <span className="flex items-center gap-1">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
                     <span>Best Prices</span>
@@ -591,21 +617,21 @@ const FilterBox = ({
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/10 group-hover:from-black/90 transition-colors" />
 
                 <div className="relative  flex justify-between items-center">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100/90 text-emerald-950 font-bold text-[10px] shadow">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100/90 text-emerald-950 font-medium tracking-wide text-[10px] shadow">
                     <Sparkles className="w-3 h-3 text-emerald-800" />
                     Featured
                   </span>
                 </div>
 
                 <div className="relative z-10 space-y-1">
-                  <h3 className="text-lg font-bold text-white drop-shadow">
+                  <h3 className="font-[family-name:var(--font-display)] text-lg font-medium text-white drop-shadow tracking-wide">
                     Explore {currentFeatured.city}
                   </h3>
-                  <p className="text-[11px] text-white/90 drop-shadow line-clamp-2 max-w-xs font-medium">
+                  <p className="font-[family-name:var(--font-outfit)] text-[11px] text-white/90 drop-shadow line-clamp-2 max-w-xs font-light">
                     {currentFeatured.tagline}
                   </p>
                   <div className="pt-1 flex items-center justify-between">
-                    <button className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-black/40 hover:bg-black/65 backdrop-blur-md text-white border border-white/30 text-[11px] font-semibold shadow transition-all group-hover:scale-105 cursor-pointer">
+                    <button className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-black/40 hover:bg-black/65 backdrop-blur-md text-white border border-white/30 text-[11px] font-normal tracking-wide shadow transition-all group-hover:scale-105 cursor-pointer">
                       <span>{isTour ? "Explore Tours" : "Explore Hotels"}</span>
                       <ArrowRight className="w-3 h-3" />
                     </button>
@@ -644,7 +670,7 @@ const FilterBox = ({
             "w-[95%] max-w-[480px] md:max-w-[600px] max-h-[85vh] overflow-y-auto flex flex-col items-center",
           )}
         >
-          <DialogTitle className="text-xs font-semibold text-muted-foreground self-start mb-2">
+          <DialogTitle className="font-[family-name:var(--font-outfit)] text-xs font-medium tracking-wide text-muted-foreground self-start mb-2">
             {activeIdx !== null
               ? FilterBoxValues.filterBlocks[activeIdx]?.label
               : "Select Details"}
@@ -656,7 +682,7 @@ const FilterBox = ({
           <div className="mt-3 w-full flex justify-end">
             <Button
               onClick={() => setActiveIdx(null)}
-              className="bg-emerald-800 hover:bg-emerald-900 text-white font-semibold rounded-lg text-xs px-4 py-1.5 cursor-pointer"
+              className="bg-emerald-800 hover:bg-emerald-900 text-white font-medium tracking-wide rounded-lg text-xs px-4 py-1.5 cursor-pointer"
             >
               Confirm
             </Button>
