@@ -191,7 +191,7 @@ export default async function DestinationCityPage({ params }: PageProps) {
             </div>
 
             <Link
-              href={`/hotels/find?city=${encodeURIComponent(name)}`}
+              href={`/hotels/destination?city=${encodeURIComponent(name)}`}
               className="inline-flex items-center gap-2 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 text-xs font-semibold transition-colors"
             >
               <Search className="h-3.5 w-3.5" />

@@ -10,6 +10,8 @@ import { hotelItems } from "@/constants/filter-constants";
 import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSearchParams } from "next/navigation";
+import { PopularDestinationsFooterCarousel } from "@/components/carousel/PopularDestinationsFooterCarousel";
+import { CommonPagesStyles } from "@/styles/commonpages-styles";
 
 const SideBarFilter = dynamic(
   () => import("@/components/filter-bar/sidebar-filter").then((mod) => mod.SideBarFilter),
@@ -71,18 +73,23 @@ const FindHotelsContent = () => {
   }
 
   return (
-    <FilterFramePages
-      filterClassname="w-full flex gap-4 justify-center"
-      filterSidebar={
-        <SideBarFilter
-          items={hotelItems}
-          mapSrc="/map-icons/map.png"
-          alt="map image"
-          overlayTitle="See Location on Map"
-        />
-      }
-      content={<ContentFrame />}
-    />
+    <div className="w-full min-w-0">
+      <FilterFramePages
+        filterClassname="w-full flex gap-6 items-start min-w-0"
+        filterSidebar={
+          <SideBarFilter
+            items={hotelItems}
+            mapSrc="/map-icons/map.png"
+            alt="map image"
+            overlayTitle="See Location on Map"
+          />
+        }
+        content={<ContentFrame />}
+      />
+      <div className={cn(CommonPagesStyles, "pb-8")}>
+        <PopularDestinationsFooterCarousel className="mt-2 px-2 sm:px-0" />
+      </div>
+    </div>
   );
 };
 

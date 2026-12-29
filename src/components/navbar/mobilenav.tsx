@@ -119,10 +119,10 @@ export function BottomNav() {
 
       {/* 2. Search Button */}
       <IndividualNavButton
-        active={isActive("/hotels/find")}
+        active={isActive("/hotels/destination") || isActive("/hotels/find")}
         label="Search"
         icon={Search}
-        onClick={() => RouterPush(router, "/hotels/find")}
+        onClick={() => RouterPush(router, "/hotels/destination")}
         size={iconSize}
       />
 

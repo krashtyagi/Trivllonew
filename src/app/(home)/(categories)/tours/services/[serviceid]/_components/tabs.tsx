@@ -22,6 +22,7 @@ import { Decription } from "@/app/(home)/(categories)/_componentsRoot_categories
 import { LayoutGridDemo } from "@/app/(home)/(categories)/_componentsRoot_categories/imsges";
 import AmenitiesValues from "@/app/(home)/(categories)/_componentsRoot_categories/amanities";
 import HotelPolicies from "../../../[tourid]/_components/policies";
+import { PopularDestinationsFooterCarousel } from "@/components/carousel/PopularDestinationsFooterCarousel";
 import ChangelogComponentPage from "@/app/(home)/(categories)/_componentsRoot_categories/timelinedemo";
 import ReviewsMain from "@/app/(home)/(categories)/_componentsRoot_categories/reviews";
 import { RouterPush } from "@/components/RouterPush";
@@ -189,6 +190,8 @@ export function TabsLine({
             <TourBookingCard data={data} />
           </aside>
         </div>
+
+        <PopularDestinationsFooterCarousel className="mt-4 mb-6" />
       </div>
     </div>
   );

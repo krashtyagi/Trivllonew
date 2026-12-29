@@ -111,7 +111,7 @@ export function generateWebSiteJsonLd(): Record<string, unknown> {
       "@type": "SearchAction",
       target: {
         "@type": "EntryPoint",
-        urlTemplate: `${SITE_URL}/hotels/find?city={search_term_string}`,
+        urlTemplate: `${SITE_URL}/hotels/destination?city={search_term_string}`,
       },
       "query-input": "required name=search_term_string",
     },

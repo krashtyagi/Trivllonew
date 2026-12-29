@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { AcordionItemType } from "@/constants/filter-constants";
 import { cn } from "@/lib/utils";
 import { HotelContext } from "@/context/hotel/HotelContextProvider";
-import { MapPin, Compass, SlidersHorizontal, Sparkles } from "lucide-react";
+import { MapPin, MapPinOff, Compass, SlidersHorizontal, Sparkles } from "lucide-react";
 // Dynamically import MapLeaf with SSR disabled
 const MapLeaf = dynamic(() => import("@/components/map/leaf-map"), {
   ssr: false,
@@ -37,6 +37,8 @@ export const SideBarFilter = ({
   const searchParams = useSearchParams();
   const hotelCtx = useContext(HotelContext);
   const destinationHotels = hotelCtx?.hotels || [];
+  const isHotelsLoading = hotelCtx?.isLoading ?? false;
+  const showEmptyState = !isHotelsLoading && destinationHotels.length === 0;
 
   const handleOpenFullMap = (mode?: string) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -44,53 +46,67 @@ export const SideBarFilter = ({
     if (mode) {
       params.set("mode", mode);
     }
-    router.push(`/hotels/find?${params.toString()}`);
+    router.push(`/hotels/destination?${params.toString()}`);
   };
 
   return (
     <div className="flex flex-col gap-3 p-1 xl:min-w-[270px] w-full">
-      <div className="relative group">
-        <div
-          onClick={() => handleOpenFullMap()}
-          className={cn(
-            "relative w-full h-40 rounded-3xl overflow-hidden group cursor-pointer shadow-md hover:shadow-xl transition-all duration-300 bg-zinc-100 dark:bg-zinc-800",
-            className,
-          )}
-        >
-          {/* Live Leaflet Map Preview */}
-          <div className="absolute inset-0 w-full h-full pointer-events-none brightness-90 contrast-[1.05] transition-transform duration-500 group-hover:scale-105">
-            <MapLeaf
-              height="100%"
-              width="100%"
-              hotels={destinationHotels}
-              interactive={false}
-              zoom={12}
-            />
+      {showEmptyState ? (
+        <div className="w-full rounded-3xl bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border border-dashed border-border p-5 text-center shadow-sm flex flex-col items-center gap-2">
+          <div className="w-11 h-11 rounded-full bg-emerald-50 dark:bg-emerald-950/60 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
+            <MapPinOff className="w-5 h-5" />
           </div>
-
-          {/* Gradient Mask & Text Overlay */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 group-hover:bg-black/55 transition-colors duration-300 backdrop-blur-[1px] p-3 text-center">
-            <span className="flex items-center gap-1.5 text-white text-xs sm:text-sm font-semibold tracking-wide px-4 py-2 rounded-full bg-black/50 backdrop-blur-md shadow-xl group-hover:bg-zinc-900 group-hover:scale-105 transition-all">
-              <MapPin className="w-3.5 h-3.5 text-emerald-400" />
-              <span>{overlayTitle}</span>
-            </span>
-
-            <span className="font-cursive text-sm text-white/95 font-medium mt-1.5 opacity-90 transition-opacity">
-              Explore on live map
-            </span>
-          </div>
+          <p className="text-sm font-semibold text-foreground">
+            No stays found
+          </p>
+          <p className="text-[11px] text-muted-foreground leading-relaxed">
+            No hotels match your current destination or filters. Adjust filters or explore popular destinations below.
+          </p>
         </div>
+      ) : (
+        <div className="relative group">
+          <div
+            onClick={() => handleOpenFullMap()}
+            className={cn(
+              "relative w-full h-40 rounded-3xl overflow-hidden group cursor-pointer shadow-md hover:shadow-xl transition-all duration-300 bg-zinc-100 dark:bg-zinc-800",
+              className,
+            )}
+          >
+            {/* Live Leaflet Map Preview */}
+            <div className="absolute inset-0 w-full h-full pointer-events-none brightness-90 contrast-[1.05] transition-transform duration-500 group-hover:scale-105">
+              <MapLeaf
+                height="100%"
+                width="100%"
+                hotels={destinationHotels}
+                interactive={false}
+                zoom={12}
+              />
+            </div>
 
-        {/* Quick Action Button - Smooth Gradient Pill, No Border */}
-        <button
-          type="button"
-          onClick={() => handleOpenFullMap()}
-          className="mt-2.5 w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-gradient-to-r from-[#0c3926] to-emerald-800 hover:from-[#08291b] hover:to-emerald-900 text-white text-xs font-bold shadow-md transition-all active:scale-[0.98] cursor-pointer"
-        >
-          <Compass className="w-3.5 h-3.5 text-emerald-300" />
-          <span>Explore Stays on Full Map</span>
-        </button>
-      </div>
+            {/* Gradient Mask & Text Overlay */}
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 group-hover:bg-black/55 transition-colors duration-300 backdrop-blur-[1px] p-3 text-center">
+              <span className="flex items-center gap-1.5 text-white text-xs sm:text-sm font-semibold tracking-wide px-4 py-2 rounded-full bg-black/50 backdrop-blur-md shadow-xl group-hover:bg-zinc-900 group-hover:scale-105 transition-all">
+                <MapPin className="w-3.5 h-3.5 text-emerald-400" />
+                <span>{overlayTitle}</span>
+              </span>
+
+              <span className="font-cursive text-sm text-white/95 font-medium mt-1.5 opacity-90 transition-opacity">
+                Explore on live map
+              </span>
+            </div>
+          </div>
+
+          {/* Quick Action Button - Smooth Gradient Pill, No Border */}
+          <button
+            type="button"
+            onClick={() => handleOpenFullMap()}
+            className="mt-2.5 w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-gradient-to-r from-[#0c3926] to-emerald-800 hover:from-[#08291b] hover:to-emerald-900 text-white text-xs font-bold shadow-md transition-all active:scale-[0.98] cursor-pointer"
+          >
+            <Compass className="w-3.5 h-3.5 text-emerald-300" />
+            <span>Explore Stays on Full Map</span>
+          </button>
+        </div>
+      )}
 
       <FilterAccordion items={items} />
       <div className="w-full h-[50px]"></div>

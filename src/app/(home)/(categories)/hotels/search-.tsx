@@ -64,7 +64,7 @@ export default function SearchBox({ tabs: propTabs }: { tabs: Pages[] }) {
 
         <Button
           className="w-full bg-[#FE3230] hover:bg-primary/90 mb-10 md:mb-0 text-primary-foreground md:h-14 rounded-[10px] text-lg font-bold shadow-lg shadow-primary/20 transition-all active:scale-[0.98]"
-          onClick={() => { RouterPush(router, "/hotels/find"); }}
+          onClick={() => { RouterPush(router, "/hotels/destination"); }}
         >
           Search Hotel
         </Button>

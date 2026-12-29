@@ -121,7 +121,7 @@ export const PAGE_SEO = {
     title: "Search Hotels by City, Dates & Filters | Trivllo",
     description:
       "Filter and compare available hotel rooms across India by city, check-in dates, guest capacity, price range, and verified amenities.",
-    canonical: "/hotels/find",
+    canonical: "/hotels/destination",
     noIndex: true,
     noFollow: false,
   },

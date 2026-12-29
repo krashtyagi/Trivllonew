@@ -102,9 +102,10 @@ export const useGetHotelPolicies = (id: string) => {
       return getHotelPolicies(id);
     },
     staleTime: Infinity,
+    gcTime: Infinity,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
-    refetchOnReconnect: true,
+    refetchOnReconnect: false,
     retry: false,
   });
 };

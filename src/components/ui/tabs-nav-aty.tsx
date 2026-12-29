@@ -33,11 +33,7 @@ export const TabsNav = ({
   const { t } = useTranslation();
 
   const [isVisible, setIsVisible] = useState(true);
-  const active = propTabs.find(
-    (tab) =>
-      location.endsWith(tab.link) ||
-      (tab.link === "/hotels" && (location === "/" || location === ""))
-  );
+  const active = propTabs.find((tab) => location.startsWith(tab.link));
 
   // Scroll arrow state
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -74,9 +70,7 @@ export const TabsNav = ({
       <div className="w-full flex items-center justify-center gap-8 sm:gap-10 py-1 px-4 bg-transparent">
         {propTabs.map((tab) => {
           const isTabActive =
-            active?.title === tab.title ||
-            location.endsWith(tab.link) ||
-            (tab.link === "/hotels" && (location === "/" || location === ""));
+            active?.title === tab.title || location.startsWith(tab.link);
           const isHotel = tab.title.toLowerCase().includes("hotel");
           const iconSrc = isHotel
             ? "/nav-icons/hotel-logo.png"
@@ -132,9 +126,7 @@ export const TabsNav = ({
         >
           {propTabs.map((tab, index) => {
             const isTabActive =
-              active?.title === tab.title ||
-              location.endsWith(tab.link) ||
-              (tab.link === "/hotels" && (location === "/" || location === ""));
+              active?.title === tab.title || location.startsWith(tab.link);
             const isHotel = tab.title.toLowerCase().includes("hotel");
             const isTour = tab.title.toLowerCase().includes("tour");
 

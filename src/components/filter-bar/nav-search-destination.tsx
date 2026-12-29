@@ -73,10 +73,13 @@ export function NavSearchDestination() {
       adventureStore.setCity(trimmed);
     } else {
       hotelStore.setCity(trimmed);
-      if (pathname.includes("/hotels/find")) {
+      if (
+        pathname.includes("/hotels/destination") ||
+        pathname.includes("/hotels/find")
+      ) {
         const params = new URLSearchParams(searchParams.toString());
         params.set("city", trimmed.toLowerCase());
-        router.replace(`/hotels/find?${params.toString()}`);
+        router.replace(`/hotels/destination?${params.toString()}`);
       }
     }
   };

@@ -16,7 +16,8 @@ const AppPrefrence = dynamic(
 const TopRight = ({ isMobile }: { isMobile: boolean }) => {
   const pathname = usePathname();
   const router = useRouter();
-  const isFindPage = pathname.includes("/find");
+  const isFindPage =
+    pathname.includes("/destination") || pathname.includes("/find");
 
   const { data: user } = useCurrentUser();
   const isLoggedIn = !!user?.data;
@@ -26,7 +27,7 @@ const TopRight = ({ isMobile }: { isMobile: boolean }) => {
       {/* MOBILE ONLY ICONS (Matching Image 2) */}
       <button
         onClick={() => {
-          RouterPush(router, isFindPage ? "/" : "/hotels/find");
+          RouterPush(router, isFindPage ? "/" : "/hotels/destination");
         }}
         className="p-1.5 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 text-gray-700 dark:text-gray-200 transition-colors cursor-pointer md:hidden"
         aria-label="Search"

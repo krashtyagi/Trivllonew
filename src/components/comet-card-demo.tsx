@@ -174,7 +174,7 @@ export function GalleryCard({
 
       {/* Label */}
       <div className="absolute bottom-5 left-0 right-0 text-center" onClick={() => {
-        RouterPush(router, "/hotels/find")
+        RouterPush(router, "/hotels/destination")
       }}>
         <span className="rounded-full bg-black/60 px-5 py-2 text-sm font-medium text-white backdrop-blur-md">
           {label}

@@ -41,7 +41,7 @@ export const HotelContextProvider = ({
 
     if (normQuery && normQuery !== normStore) {
       setCity(queryCity!.trim())
-    } else if (!normQuery && normStore && pathname === "/hotels/find") {
+    } else if (!normQuery && normStore && (pathname === "/hotels/destination" || pathname === "/hotels/find")) {
       const params = new URLSearchParams(searchParams.toString())
       params.set("city", normStore)
       router.replace(`${pathname}?${params.toString()}`, { scroll: false })

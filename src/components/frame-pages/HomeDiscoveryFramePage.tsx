@@ -38,7 +38,7 @@ function getSectionViewAllHref(
 ): string {
   if (section.sectionType === "destinations") return "/destinations";
   if (section.entityScope === "tour") return "/tours";
-  if (section.sectionType === "budget_friendly") return "/hotels/find?sort=price_asc";
+  if (section.sectionType === "budget_friendly") return "/hotels/destination?sort=price_asc";
   return "/hotels";
 }
 

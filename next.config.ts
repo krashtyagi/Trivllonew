@@ -89,6 +89,11 @@ const nextConfig: NextConfig = {
         destination: "/tours",
         permanent: true,
       },
+      {
+        source: "/hotels/find",
+        destination: "/hotels/destination",
+        permanent: true,
+      },
     ];
   },
 

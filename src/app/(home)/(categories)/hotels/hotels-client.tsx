@@ -4,6 +4,8 @@ import { cn } from "@/lib/utils";
 import { Suspense, useEffect } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import HotelFramePage from "@/components/frame-pages/HotelFramePage";
+import { DiscoveryBackdrop } from "@/components/ui/DiscoveryBackdrop";
+import { PopularDestinationsFooterCarousel } from "@/components/carousel/PopularDestinationsFooterCarousel";
 import type { Categories, CityTrends } from "@/types";
 import { HomePageSkeleton } from "@/components/loader/skeleton";
 import { MessageModal } from "@/components/messagemodal";
@@ -120,14 +122,17 @@ export default function HotelsClientPage({ className }: HotelFramePageProps) {
             }
           />
 
-          <div
-            className={cn(
-              CommonPagesStyles,
-              " md:flex-col  flex gap-4  bg-background py-4  ",
-            )}
-          >
-            <HotelFramePage type="hotels" />
-          </div>
+          <DiscoveryBackdrop>
+            <div
+              className={cn(
+                CommonPagesStyles,
+                " md:flex-col  flex gap-4  bg-transparent py-4  ",
+              )}
+            >
+              <HotelFramePage type="hotels" />
+              <PopularDestinationsFooterCarousel />
+            </div>
+          </DiscoveryBackdrop>
         </Suspense>
       </ErrorBoundary>
     </div>

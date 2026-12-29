@@ -47,7 +47,7 @@ export const FullPageMapView = () => {
     const params = new URLSearchParams(searchParams.toString());
     params.delete("map-open");
     const qs = params.toString();
-    router.push(`/hotels/find${qs ? `?${qs}` : ""}`);
+    router.push(`/hotels/destination${qs ? `?${qs}` : ""}`);
   };
 
   // Nearby Geolocation Handler

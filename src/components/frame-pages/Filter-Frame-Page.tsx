@@ -15,8 +15,8 @@ const FilterFramePages = ({ content, filterClassname, filterSidebar }: FilterFra
   return (
     <div className={cn(CommonPagesStyles, " md:flex-col  flex gap-6 w-full bg-transparent py-4 ")}>
 
-      <div className={filterClassname}>
-        <div className='hidden xl:block'>
+      <div className={cn("min-w-0", filterClassname)}>
+        <div className='hidden xl:block w-[280px] shrink-0'>
           {filterSidebar}
         </div>
         {content}

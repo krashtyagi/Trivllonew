@@ -12,6 +12,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import TopRight from "./topRight";
 import { BottomNav, MobileNavWrapper } from "./mobilenav";
 import { PopLogin } from "./PopMessages";
+import { SnowfallOverlay } from "../ui/SnowfallOverlay";
 import { userAccessToken } from "@/types/auth";
 import { WaveShader } from "../ui/wave-shader";
 import { FlowingRibbons } from "../ui/flowing-ribbons";
@@ -125,6 +126,7 @@ const NavWrapper = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <div className="flex flex-col pb-16 md:pb-0">
+      <SnowfallOverlay />
       <div
         className={cn(
           "sticky top-0 left-0 z-50 w-full bg-white/90 dark:bg-zinc-950/90 backdrop-blur-xl",

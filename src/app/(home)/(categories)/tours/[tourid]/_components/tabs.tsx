@@ -7,6 +7,7 @@ import { TourServicesMain } from "./rooms";
 import SliderIfNotChooseDate from "../_providers_context/SliderIfNotChooseDate";
 // import { RentalData } from "../_providers_context/TourDetailsContextProvider";
 import Policies from "./policies";
+import { PopularDestinationsFooterCarousel } from "@/components/carousel/PopularDestinationsFooterCarousel";
 import { ToursData } from "../_providers_context/TourDetailsContextProvider";
 import ChangelogComponentPage from "../../../_componentsRoot_categories/timelinedemo";
 import ReviewsMain from "../../../_componentsRoot_categories/reviews";
@@ -193,6 +194,8 @@ export function TabsLine({
         >
           <Policies id={companyId} />
         </section>
+
+        <PopularDestinationsFooterCarousel className="mt-6 mb-4" />
       </div>
     </div>
   );

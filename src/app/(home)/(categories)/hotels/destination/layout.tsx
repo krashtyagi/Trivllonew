@@ -15,7 +15,7 @@ export default function HotelsFindLayout({
         data={generateBreadcrumbJsonLd([
           { name: "Home", url: "/" },
           { name: "Hotels", url: "/hotels" },
-          { name: "Search Hotels", url: "/hotels/find" },
+          { name: "Search Hotels", url: "/hotels/destination" },
         ])}
       />
       {children}
