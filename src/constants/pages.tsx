@@ -76,7 +76,7 @@ const NavToursFilterBarValues: FilterBarValues[] = [
 export const FilterOfPages: Pages[] = [
   {
     type: "filter",
-    link: "/hotels/find",
+    link: "/hotels/destination",
     title: "Filter Hotels",
     icon: IconHome,
     filter_bar: (
@@ -135,7 +135,7 @@ export const pages: Pages[] = [
     iconUrl: "/nav-icons/hotel-logo.png",
     title: "Hotels",
     filter_bar: (
-      <PagesFilterBarButtons PagesFilterBarValues={HotelFilterBarValues} link="/hotels/find" type="home" />
+      <PagesFilterBarButtons PagesFilterBarValues={HotelFilterBarValues} link="/hotels/destination" type="home" />
     ),
 
   },

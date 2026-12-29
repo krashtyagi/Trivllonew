@@ -10,6 +10,7 @@ import MapLocation from "@/components/Location";
 import { formatAddress } from "@/lib/utils";
 import ReviewsMain from "../../../_componentsRoot_categories/reviews";
 import { HotelPolicies } from "./policies";
+import { PopularDestinationsFooterCarousel } from "@/components/carousel/PopularDestinationsFooterCarousel";
 import { RoomsMain } from "./rooms";
 import { HotelCalender } from "./calander-booking";
 import { Card, CardContent } from "@/components/ui/card";
@@ -230,6 +231,7 @@ export function TabsLine({
           {content.reviews}
         </section>
         <HotelPolicies id={hotelId} />
+        <PopularDestinationsFooterCarousel className="mt-8" />
       </div>
     </div>
   );

@@ -17,6 +17,7 @@ import SwitchGrids from "@/components/side-bar-filter/SwitchGrid";
 import { SideBarFilter } from "@/components/filter-bar/sidebar-filter";
 import { SheetNavigation } from "@/components/ui/sheetNavigation";
 import { tourItems } from "@/constants/filter-constants";
+import { PopularDestinationsFooterCarousel } from "@/components/carousel/PopularDestinationsFooterCarousel";
 
 type Props = {};
 
@@ -60,6 +61,7 @@ export const ContentFrame = (props: Props) => {
       <div className="flex py-8">
         <Pagination_console {...{ page, isLoading, setPage, total }} />
       </div>
+      <PopularDestinationsFooterCarousel className="mt-2 px-2 sm:px-0" />
     </div>
   );
 };

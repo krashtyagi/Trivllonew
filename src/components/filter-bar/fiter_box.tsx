@@ -140,7 +140,7 @@ const FilterBox = ({
     setLoading(true);
     const searchUrl = isTour
       ? `/tours/find?city=${encodeURIComponent(targetCity.trim().toLowerCase())}`
-      : `/hotels/find?city=${encodeURIComponent(targetCity.trim().toLowerCase())}`;
+      : `/hotels/destination?city=${encodeURIComponent(targetCity.trim().toLowerCase())}`;
     RouterPush(router, searchUrl);
   };
 
@@ -151,7 +151,7 @@ const FilterBox = ({
       RouterPush(router, `/tours/find?city=${citySlug}`);
     } else {
       setHotelCity(targetCity.toLowerCase());
-      RouterPush(router, `/hotels/find?city=${citySlug}`);
+      RouterPush(router, `/hotels/destination?city=${citySlug}`);
     }
   };
 

@@ -330,7 +330,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                 <Link
                   href={
                     post.relatedService.type === "hotel"
-                      ? `/hotels/find?city=${encodeURIComponent(post.relatedService.query)}`
+                      ? `/hotels/destination?city=${encodeURIComponent(post.relatedService.query)}`
                       : `/tours/find?city=${encodeURIComponent(post.relatedService.query)}`
                   }
                   className="px-6 py-3 rounded-full bg-emerald-400 text-emerald-950 font-bold text-xs sm:text-sm shadow-lg hover:bg-emerald-300 hover:scale-105 active:scale-95 transition-all shrink-0 inline-flex items-center gap-2"

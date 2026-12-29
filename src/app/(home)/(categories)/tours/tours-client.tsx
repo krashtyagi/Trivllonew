@@ -2,6 +2,8 @@
 
 import FilterBox from '@/components/filter-bar/fiter_box'
 import MainFramePage from '@/components/frame-pages/ToursFramePage'
+import { DiscoveryBackdrop } from '@/components/ui/DiscoveryBackdrop'
+import { PopularDestinationsFooterCarousel } from '@/components/carousel/PopularDestinationsFooterCarousel'
 import { HomePageSkeleton } from '@/components/loader/skeleton'
 import { MessageModal } from '@/components/messagemodal'
 import { cn } from '@/lib/utils'
@@ -112,12 +114,15 @@ export default function ToursClientPage() {
             </div>
           } />
 
-          <div className={cn(CommonPagesStyles, " md:flex-col  flex gap-4 w-full bg-background py-4 ")}>
-            <MainFramePage
-              type="tours"
-              popularTrends={HotelPopularCites}
-            />
-          </div>
+          <DiscoveryBackdrop>
+            <div className={cn(CommonPagesStyles, " md:flex-col  flex gap-4 w-full bg-transparent py-4 ")}>
+              <MainFramePage
+                type="tours"
+                popularTrends={HotelPopularCites}
+              />
+              <PopularDestinationsFooterCarousel />
+            </div>
+          </DiscoveryBackdrop>
         </Suspense>
       </ErrorBoundary>
     </div>

@@ -144,7 +144,7 @@ export const OnlyCarousel = ({
       RouterPush(router, `/tours/find?city=${citySlug}`);
     } else {
       setHotelCity(targetCity.trim().toLowerCase());
-      RouterPush(router, `/hotels/find?city=${citySlug}`);
+      RouterPush(router, `/hotels/destination?city=${citySlug}`);
     }
   };
 

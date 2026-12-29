@@ -305,7 +305,7 @@ const MainFramePage = ({ className, type, popularTrends }: HotelFramePageProps) 
                                     '/hotels/img6.png',
                                     '/hotels/img7.png',
                                     '/hotels/img8.png',
-                                ]} title="Discover Asia" subtitle="Book now" description="Book your next adventure now" link="/hotels/find" />
+                                ]} title="Discover Asia" subtitle="Book now" description="Book your next adventure now" link="/hotels/destination" />
                             </div>
                         )}
                     </React.Fragment>

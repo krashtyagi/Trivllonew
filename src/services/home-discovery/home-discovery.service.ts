@@ -23,3 +23,31 @@ export const getHomeDiscoveryFeed = async (
     };
   }
 };
+
+export interface PopularDestinationRecord {
+  _id: string;
+  name: string;
+  cityQuery: string;
+  imageUrl: string;
+  state?: string;
+  tagline?: string;
+  badgeLabel?: string;
+}
+
+export const getActivePopularDestinations = async (): Promise<{
+  success: boolean;
+  count: number;
+  data: PopularDestinationRecord[];
+}> => {
+  try {
+    const res = await axiosApi.get("/home/destinations");
+    return res.data as {
+      success: boolean;
+      count: number;
+      data: PopularDestinationRecord[];
+    };
+  } catch (error) {
+    console.error("Error fetching popular destinations:", error);
+    return { success: false, count: 0, data: [] };
+  }
+};

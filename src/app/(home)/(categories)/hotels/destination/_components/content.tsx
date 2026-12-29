@@ -32,14 +32,14 @@ type Props = {};
 
 export const ContentFrame = (props: Props) => {
   const ismobile = useIsMobile();
-  const { total, isLoading, page, setPage } = useHotelContext();
+  const { total, isLoading, page, setPage, hotels } = useHotelContext();
   const { city, setCity } = useHotelStore();
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
 
   return (
-    <div className="md:w-full">
+    <div className="flex-1 min-w-0 w-full">
       {/* Header Bar - Smooth Shades, No Borders, Cursive Accents */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 px-4 sm:px-0 mb-6">
         <div className="flex items-center gap-3 w-full">
@@ -84,18 +84,20 @@ export const ContentFrame = (props: Props) => {
 
         {/* Action Controls - Smooth Shades, No Borders */}
         <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-          <button
-            type="button"
-            onClick={() => {
-              const params = new URLSearchParams(searchParams.toString());
-              params.set("map-open", "true");
-              router.push(`/hotels/find?${params.toString()}`);
-            }}
-            className="flex items-center gap-2 h-9 px-4 rounded-full bg-emerald-50 hover:bg-emerald-100/90 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/60 text-emerald-900 dark:text-emerald-300 shadow-sm text-xs font-bold transition-all active:scale-95 cursor-pointer"
-          >
-            <Map className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-            <span>Show map</span>
-          </button>
+          {(isLoading || hotels.length > 0) && (
+            <button
+              type="button"
+              onClick={() => {
+                const params = new URLSearchParams(searchParams.toString());
+                params.set("map-open", "true");
+                router.push(`/hotels/destination?${params.toString()}`);
+              }}
+              className="flex items-center gap-2 h-9 px-4 rounded-full bg-emerald-50 hover:bg-emerald-100/90 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/60 text-emerald-900 dark:text-emerald-300 shadow-sm text-xs font-bold transition-all active:scale-95 cursor-pointer"
+            >
+              <Map className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+              <span>Show map</span>
+            </button>
+          )}
           {!ismobile && <SwitchGrids />}
         </div>
       </div>

@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { Suspense, useEffect } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import HomeDiscoveryFramePage from "@/components/frame-pages/HomeDiscoveryFramePage";
+import { DiscoveryBackdrop } from "@/components/ui/DiscoveryBackdrop";
 import type { CityTrends } from "@/types";
 import { HomePageSkeleton } from "@/components/loader/skeleton";
 import { MessageModal } from "@/components/messagemodal";
@@ -103,14 +104,16 @@ const HotelHomeClient = () => {
             }
           />
 
-          <div
-            className={cn(
-              CommonPagesStyles,
-              "md:flex-col flex gap-2 md:gap-4 bg-background pt-1 pb-4 md:py-4"
-            )}
-          >
-            <HomeDiscoveryFramePage />
-          </div>
+          <DiscoveryBackdrop>
+            <div
+              className={cn(
+                CommonPagesStyles,
+                "md:flex-col flex gap-2 md:gap-4 bg-transparent pt-1 pb-4 md:py-4"
+              )}
+            >
+              <HomeDiscoveryFramePage />
+            </div>
+          </DiscoveryBackdrop>
         </Suspense>
       </ErrorBoundary>
     </div>

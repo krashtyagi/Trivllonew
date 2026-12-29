@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { motion, type Variants } from "framer-motion";
+import { axiosApi } from "@/lib/axios";
 import trivlloData from "@/../trivllo.json";
 
 const wordmarkVariants: Variants = {
@@ -33,6 +34,7 @@ import {
   Mail,
   Star,
   User,
+  Loader2,
 } from "lucide-react";
 
 const partnerUrl =
@@ -73,18 +75,44 @@ const companyLinks: CompanyLink[] = [
 export function Footer() {
   const [email, setEmail] = useState("");
   const [newsletterMessage, setNewsletterMessage] = useState("");
+  const [newsletterIsError, setNewsletterIsError] = useState(false);
+  const [newsletterLoading, setNewsletterLoading] = useState(false);
   const [openSection, setOpenSection] = useState<string | null>(null);
 
   function toggleSection(section: string) {
     setOpenSection((cur) => (cur === section ? null : section));
   }
 
-  function handleNewsletterSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleNewsletterSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!email.trim()) return;
-    setNewsletterMessage(
-      "Thank you! You've been subscribed for exclusive travel deals.",
-    );
+    const cleanEmail = email.trim();
+    if (!cleanEmail || newsletterLoading) return;
+
+    setNewsletterLoading(true);
+    setNewsletterMessage("");
+    setNewsletterIsError(false);
+
+    try {
+      const res = await axiosApi.post("/newsletter/subscribe", {
+        email: cleanEmail,
+        source: "footer",
+      });
+      setNewsletterMessage(
+        res.data?.message ||
+          "Thank you! You've been subscribed for exclusive travel deals.",
+      );
+      if (!res.data?.alreadySubscribed) {
+        setEmail("");
+      }
+    } catch (error: any) {
+      setNewsletterIsError(true);
+      setNewsletterMessage(
+        error?.response?.data?.message ||
+          "Could not subscribe right now. Please try again.",
+      );
+    } finally {
+      setNewsletterLoading(false);
+    }
   }
 
   return (
@@ -134,6 +162,8 @@ export function Footer() {
                 setEmail={setEmail}
                 newsletterMessage={newsletterMessage}
                 setNewsletterMessage={setNewsletterMessage}
+                newsletterIsError={newsletterIsError}
+                newsletterLoading={newsletterLoading}
                 handleNewsletterSubmit={handleNewsletterSubmit}
               />
             </div>
@@ -166,6 +196,8 @@ export function Footer() {
                   setEmail={setEmail}
                   newsletterMessage={newsletterMessage}
                   setNewsletterMessage={setNewsletterMessage}
+                  newsletterIsError={newsletterIsError}
+                  newsletterLoading={newsletterLoading}
                   handleNewsletterSubmit={handleNewsletterSubmit}
                 />
               </div>
@@ -738,12 +770,16 @@ function NewsletterCardContent({
   setEmail,
   newsletterMessage,
   setNewsletterMessage,
+  newsletterIsError,
+  newsletterLoading,
   handleNewsletterSubmit,
 }: {
   email: string;
   setEmail: (val: string) => void;
   newsletterMessage: string;
   setNewsletterMessage: (val: string) => void;
+  newsletterIsError: boolean;
+  newsletterLoading: boolean;
   handleNewsletterSubmit: (e: FormEvent<HTMLFormElement>) => void;
 }) {
   return (
@@ -806,15 +842,24 @@ function NewsletterCardContent({
             />
             <button
               type="submit"
+              disabled={newsletterLoading}
               aria-label="Submit newsletter"
-              className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-[#063f2f] text-white shadow-[0_4px_12px_rgba(6,63,47,0.3)] transition hover:bg-emerald-800 hover:scale-105 active:scale-95"
+              className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full bg-[#063f2f] text-white shadow-[0_4px_12px_rgba(6,63,47,0.3)] transition hover:bg-emerald-800 hover:scale-105 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
             >
-              <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              {newsletterLoading ? (
+                <Loader2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 animate-spin" />
+              ) : (
+                <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              )}
             </button>
           </form>
 
           {newsletterMessage && (
-            <p className="mt-2 text-xs font-semibold text-emerald-800">
+            <p
+              className={`mt-2 text-xs font-semibold ${
+                newsletterIsError ? "text-red-700" : "text-emerald-800"
+              }`}
+            >
               {newsletterMessage}
             </p>
           )}
